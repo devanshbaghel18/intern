@@ -147,37 +147,37 @@ type JobSource struct {
 }
 
 type Job struct {
-	ID                      uuid.UUID          `json:"id"`
-	CompanyID               uuid.UUID          `json:"company_id"`
-	CompanyName             string             `json:"company_name,omitempty"`
-	PrimarySourceID         *uuid.UUID         `json:"primary_source_id,omitempty"`
-	DedupeKey               string             `json:"dedupe_key"`
-	Title                   string             `json:"title"`
-	NormalizedRoleCategory  *string            `json:"normalized_role_category,omitempty"`
-	Description             string             `json:"description"`
-	OfficialJobURL          string             `json:"official_job_url"`
-	ApplicationURL          string             `json:"application_url"`
-	LocationRaw             *string            `json:"location_raw,omitempty"`
-	NormalizedLocations     []string           `json:"normalized_locations"`
-	WorkMode                WorkMode           `json:"work_mode"`
-	JobType                 JobType            `json:"job_type"`
-	StipendAmount           *int64             `json:"stipend_amount"`
-	StipendCurrency         *string            `json:"stipend_currency"`
-	StipendPeriod           *StipendPeriod     `json:"stipend_period"`
-	EligibleAcademicYears   []int              `json:"eligible_academic_years"`
-	EligibleGraduationYears []int              `json:"eligible_graduation_years"`
-	RequiredExperienceMonths *int              `json:"required_experience_months"`
-	RequiredSkills          []string           `json:"required_skills"`
-	PreferredSkills         []string           `json:"preferred_skills"`
-	PostingDate             *time.Time         `json:"posting_date,omitempty"`
-	Deadline                *time.Time         `json:"deadline,omitempty"`
-	PublicationStatus       PublicationStatus  `json:"publication_status"`
-	VerificationStatus      VerificationStatus `json:"verification_status"`
-	LastVerifiedAt          time.Time          `json:"last_verified_at"`
-	ContentHash             string             `json:"content_hash"`
-	RawMetadata             json.RawMessage    `json:"raw_metadata"`
-	CreatedAt               time.Time          `json:"created_at"`
-	UpdatedAt               time.Time          `json:"updated_at"`
+	ID                       uuid.UUID          `json:"id"`
+	CompanyID                uuid.UUID          `json:"company_id"`
+	CompanyName              string             `json:"company_name,omitempty"`
+	PrimarySourceID          *uuid.UUID         `json:"primary_source_id,omitempty"`
+	DedupeKey                string             `json:"dedupe_key"`
+	Title                    string             `json:"title"`
+	NormalizedRoleCategory   *string            `json:"normalized_role_category,omitempty"`
+	Description              string             `json:"description"`
+	OfficialJobURL           string             `json:"official_job_url"`
+	ApplicationURL           string             `json:"application_url"`
+	LocationRaw              *string            `json:"location_raw,omitempty"`
+	NormalizedLocations      []string           `json:"normalized_locations"`
+	WorkMode                 WorkMode           `json:"work_mode"`
+	JobType                  JobType            `json:"job_type"`
+	StipendAmount            *int64             `json:"stipend_amount"`
+	StipendCurrency          *string            `json:"stipend_currency"`
+	StipendPeriod            *StipendPeriod     `json:"stipend_period"`
+	EligibleAcademicYears    []int              `json:"eligible_academic_years"`
+	EligibleGraduationYears  []int              `json:"eligible_graduation_years"`
+	RequiredExperienceMonths *int               `json:"required_experience_months"`
+	RequiredSkills           []string           `json:"required_skills"`
+	PreferredSkills          []string           `json:"preferred_skills"`
+	PostingDate              *time.Time         `json:"posting_date,omitempty"`
+	Deadline                 *time.Time         `json:"deadline,omitempty"`
+	PublicationStatus        PublicationStatus  `json:"publication_status"`
+	VerificationStatus       VerificationStatus `json:"verification_status"`
+	LastVerifiedAt           time.Time          `json:"last_verified_at"`
+	ContentHash              string             `json:"content_hash"`
+	RawMetadata              json.RawMessage    `json:"raw_metadata"`
+	CreatedAt                time.Time          `json:"created_at"`
+	UpdatedAt                time.Time          `json:"updated_at"`
 }
 
 type RequirementCheck struct {
@@ -299,19 +299,19 @@ type BrowserTask struct {
 }
 
 type BrowserTaskRequest struct {
-	TaskID                   uuid.UUID              `json:"task_id"`
-	ApplicationID            uuid.UUID              `json:"application_id"`
-	IdempotencyKey           string                 `json:"idempotency_key"`
-	ExpectedCompany          string                 `json:"expected_company"`
-	Position                 string                 `json:"position"`
-	OfficialApplicationURL   string                 `json:"official_application_url"`
-	AllowedDomains           []string               `json:"allowed_domains"`
-	ExecutionMode            ExecutionMode          `json:"execution_mode"`
-	ExpiresAt                time.Time              `json:"expires_at"`
-	CandidateFields          map[string]string      `json:"candidate_fields"`
-	ApprovedAnswers          []BrowserApprovedAnswer `json:"approved_answers"`
-	Resume                   BrowserResumeRef       `json:"resume"`
-	SubmissionAuthorization  *BrowserSubmissionAuth `json:"submission_authorization,omitempty"`
+	TaskID                  uuid.UUID               `json:"task_id"`
+	ApplicationID           uuid.UUID               `json:"application_id"`
+	IdempotencyKey          string                  `json:"idempotency_key"`
+	ExpectedCompany         string                  `json:"expected_company"`
+	Position                string                  `json:"position"`
+	OfficialApplicationURL  string                  `json:"official_application_url"`
+	AllowedDomains          []string                `json:"allowed_domains"`
+	ExecutionMode           ExecutionMode           `json:"execution_mode"`
+	ExpiresAt               time.Time               `json:"expires_at"`
+	CandidateFields         map[string]string       `json:"candidate_fields"`
+	ApprovedAnswers         []BrowserApprovedAnswer `json:"approved_answers"`
+	Resume                  BrowserResumeRef        `json:"resume"`
+	SubmissionAuthorization *BrowserSubmissionAuth  `json:"submission_authorization,omitempty"`
 }
 
 type BrowserApprovedAnswer struct {
@@ -413,17 +413,17 @@ type JobStats struct {
 }
 
 type ApplicationStats struct {
-	Total                   int `json:"total"`
-	Prepared                int `json:"prepared"`
-	AwaitingApproval        int `json:"awaiting_approval"`
-	Approved                int `json:"approved"`
-	Submitted               int `json:"submitted"`
-	SubmissionFailed        int `json:"submission_failed"`
-	NeedsHumanIntervention  int `json:"needs_human_intervention"`
-	Interview               int `json:"interview"`
-	Offer                   int `json:"offer"`
-	Rejected                int `json:"rejected"`
-	SubmittedToday          int `json:"submitted_today"`
+	Total                  int `json:"total"`
+	Prepared               int `json:"prepared"`
+	AwaitingApproval       int `json:"awaiting_approval"`
+	Approved               int `json:"approved"`
+	Submitted              int `json:"submitted"`
+	SubmissionFailed       int `json:"submission_failed"`
+	NeedsHumanIntervention int `json:"needs_human_intervention"`
+	Interview              int `json:"interview"`
+	Offer                  int `json:"offer"`
+	Rejected               int `json:"rejected"`
+	SubmittedToday         int `json:"submitted_today"`
 }
 
 type Paginated[T any] struct {
