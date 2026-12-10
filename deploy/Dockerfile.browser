@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1
+
+FROM node:22-bookworm-slim AS builder
+
+WORKDIR /app
+
+COPY browser-worker/package*.json ./
+RUN npm ci
+
+COPY browser-worker/ ./
+RUN npm run build && npm prune --omit=dev
+
+FROM mcr.microsoft.com/playwright:v1.52.0-noble AS runtime
+
+ENV NODE_ENV=production \
+    PORT=9090 \
+    HOME=/tmp \
+    XDG_CONFIG_HOME=/tmp/.config \
+    XDG_CACHE_HOME=/tmp/.cache \
+    PLAYWRIGHT_HEADLESS=true \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    RESUME_STORAGE_DIR=/data/resumes \
+    SCREENSHOT_STORAGE_DIR=/data/screenshots
+
+RUN groupadd -g 10001 internpilot \
+    && useradd -u 10001 -g 10001 -m -s /usr/sbin/nologin internpilot \
+    && install -d -o 10001 -g 10001 -m 0755 /app \
+    && install -d -o 10001 -g 10001 -m 0700 /data /data/resumes /data/screenshots \
+    && chmod -R a+rX /ms-playwright
+
+WORKDIR /app
+
+COPY --from=builder --chown=10001:10001 /app/package*.json ./
+COPY --from=builder --chown=10001:10001 /app/node_modules ./node_modules
+COPY --from=builder --chown=10001:10001 /app/dist ./dist
+
+RUN ./node_modules/.bin/playwright install --with-deps chromium \
+    && chmod -R a+rX /ms-playwright
+
+EXPOSE 9090
+
+USER 10001:10001
+
+HEALTHCHECK --interval=20s --timeout=5s --start-period=15s --retries=3 \
+    CMD node -e "fetch('http://127.0.0.1:9090/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "dist/index.js"]

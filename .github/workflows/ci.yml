@@ -1,0 +1,274 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "agent/*"]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    name: Go (fmt, vet, test, build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check Go formatting
+        run: |
+          files=$(find . -path './.worktrees' -prune -o -path './node_modules' -prune -o -path './web' -prune -o -path './browser-worker' -prune -o -name '*.go' -print)
+          unformatted=$(gofmt -l $files)
+          if [ -n "$unformatted" ]; then
+            echo "ERROR: Unformatted Go files detected:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Run go vet
+        run: go vet ./...
+
+      - name: Run Go tests and verify non-empty execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          go test -race -count=1 -json ./... | tee /tmp/go-test.json
+          python3 - <<'PY'
+          import json
+          import sys
+
+          executed = 0
+          failed = 0
+          no_test_pkgs = []
+
+          with open("/tmp/go-test.json", "r", encoding="utf-8") as fh:
+              for line in fh:
+                  line = line.strip()
+                  if not line:
+                      continue
+                  ev = json.loads(line)
+                  action = ev.get("Action")
+                  test_name = ev.get("Test")
+                  pkg = ev.get("Package", "")
+                  out = ev.get("Output", "")
+                  if test_name and action in ("pass", "fail"):
+                      executed += 1
+                  if action == "fail":
+                      failed += 1
+                  if action == "output" and "[no test files]" in out and pkg:
+                      no_test_pkgs.append(pkg)
+
+          print(f"Executed Go test cases: {executed}")
+          if no_test_pkgs:
+              print("Packages without test files:", ", ".join(sorted(set(no_test_pkgs))))
+          if failed > 0:
+              print(f"ERROR: {failed} Go test failure event(s) recorded", file=sys.stderr)
+              sys.exit(1)
+          if executed == 0:
+              print("ERROR: Zero Go test cases executed; refusing to pass empty test run", file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: Verify entrypoints exist and build Go binaries
+        run: |
+          test -d cmd/api || (echo "ERROR: cmd/api directory missing" && exit 1)
+          test -d cmd/worker || (echo "ERROR: cmd/worker directory missing" && exit 1)
+          mkdir -p bin
+          go build -trimpath -o bin/api ./cmd/api
+          go build -trimpath -o bin/worker ./cmd/worker
+
+  web:
+    name: Web (typecheck, lint, test, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify web package exists
+        working-directory: .
+        run: |
+          test -f web/package.json || (echo "ERROR: web/package.json missing" && exit 1)
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Typecheck web
+        run: npm run typecheck
+
+      - name: Lint web
+        run: npm run lint
+
+      - name: Verify web tests exist and run tests
+        run: |
+          test_files=$(find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' \))
+          if [ -z "$test_files" ]; then
+            echo "ERROR: No test files found under web/src; refusing to pass empty test suite"
+            exit 1
+          fi
+          CI=true npm test
+
+      - name: Build web production bundle
+        run: npm run build
+
+  browser-worker:
+    name: Browser Worker (typecheck, test, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: browser-worker
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify browser-worker package exists
+        working-directory: .
+        run: |
+          test -f browser-worker/package.json || (echo "ERROR: browser-worker/package.json missing" && exit 1)
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: browser-worker/package-lock.json
+
+      - name: Install browser-worker dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Typecheck browser-worker
+        run: npm run typecheck
+
+      - name: Verify browser-worker tests exist and run tests
+        run: |
+          test_files=$(find . -maxdepth 4 -not -path './node_modules/*' -type f \( -name '*.test.ts' -o -name '*.test.js' -o -name '*.spec.ts' -o -name '*.spec.js' \))
+          if [ -z "$test_files" ]; then
+            echo "ERROR: No test files found in browser-worker; refusing to pass empty test suite"
+            exit 1
+          fi
+          CI=true npm test
+
+      - name: Build browser-worker
+        run: npm run build
+
+  security:
+    name: Security, Secrets & Container Hygiene
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for tracked secret files
+        run: |
+          forbidden=$(git ls-files | grep -E '(^|/)\.env($|\.local$|\..*\.local$)|\.(pem|key|p12|pfx)$' | grep -v '^\.env\.example$' || true)
+          if [ -n "$forbidden" ]; then
+            echo "ERROR: Forbidden secret/env file tracked in Git:"
+            echo "$forbidden"
+            exit 1
+          fi
+
+      - name: Scan repository for hardcoded secret patterns
+        run: |
+          python3 - <<'PY'
+          import re
+          import subprocess
+          import sys
+
+          patterns = [
+              ("Private Key", re.compile(r"-----BEGIN (?:RSA|EC|OPENSSH|PGP|DSA)? ?PRIVATE KEY-----")),
+              ("AWS Access Key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+              ("GitHub Token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b")),
+              ("OpenAI-style Key", re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_-]{24,}\b")),
+              ("Slack Token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b")),
+          ]
+
+          files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          findings = []
+          for path in files:
+              if path.startswith(("testdata/", "docs/")) or path.endswith((".png", ".pdf", ".jpg")):
+                  continue
+              try:
+                  with open(path, "r", encoding="utf-8") as fh:
+                      for idx, line in enumerate(fh, 1):
+                          for name, rx in patterns:
+                              if rx.search(line):
+                                  findings.append(f"{path}:{idx}: {name}")
+              except (UnicodeDecodeError, IsADirectoryError):
+                  continue
+
+          if findings:
+              print("ERROR: Potential secrets detected:", file=sys.stderr)
+              for f in findings:
+                  print("  " + f, file=sys.stderr)
+              sys.exit(1)
+          print("No hardcoded secret patterns found.")
+          PY
+
+      - name: Run Gitleaks scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Dockerfiles run as non-root and Compose config is valid
+        run: |
+          for df in deploy/Dockerfile.*; do
+            test -f "$df"
+            last_user=$(grep -E '^[[:space:]]*USER[[:space:]]+' "$df" | tail -n 1 || true)
+            if [ -z "$last_user" ] || echo "$last_user" | grep -qE 'USER[[:space:]]+(root|0(:0)?)[[:space:]]*$'; then
+              echo "ERROR: $df must drop privileges to a non-root USER"
+              exit 1
+            fi
+          done
+          cp .env.example /tmp/ci.env
+          docker compose --env-file /tmp/ci.env -f deploy/docker-compose.yml config -q
+          rm -f /tmp/ci.env
+
+      - name: Run govulncheck
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          "$(go env GOPATH)/bin/govulncheck" ./...
+
+      - name: Set up Node.js for dependency audits
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run npm audit on web
+        working-directory: web
+        run: |
+          test -f package.json || (echo "ERROR: web/package.json missing" && exit 1)
+          npm audit --audit-level=high
+
+      - name: Run npm audit on browser-worker
+        working-directory: browser-worker
+        run: |
+          test -f package.json || (echo "ERROR: browser-worker/package.json missing" && exit 1)
+          npm audit --audit-level=high
