@@ -1,0 +1,35 @@
+{
+  "name": "intern",
+  "version": "1.0.0",
+  "team_size": 8,
+  "active_roles": [
+    "main",
+    "backend",
+    "frontend",
+    "database",
+    "devops",
+    "testing",
+    "reviewer",
+    "research"
+  ],
+  "workers": [
+    "backend",
+    "frontend",
+    "database",
+    "devops",
+    "testing",
+    "reviewer",
+    "research"
+  ],
+  "coding_workers": [
+    "backend",
+    "frontend",
+    "database",
+    "devops",
+    "testing"
+  ],
+  "read_only_workers": [
+    "reviewer",
+    "research"
+  ]
+}
