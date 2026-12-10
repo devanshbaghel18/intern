@@ -20,7 +20,7 @@ RUN apk add --no-cache ca-certificates tzdata wget \
     && addgroup -g 10001 -S internpilot \
     && adduser -u 10001 -S -G internpilot -H -s /sbin/nologin internpilot \
     && install -d -o 10001 -g 10001 -m 0755 /app /app/db/migrations /app/prompts \
-    && install -d -o 10001 -g 10001 -m 0700 /data /data/resumes
+    && install -d -o 10001 -g 10001 -m 0700 /data /data/resumes /data/screenshots
 
 WORKDIR /app
 

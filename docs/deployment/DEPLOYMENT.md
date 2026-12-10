@@ -126,7 +126,7 @@ Triggered on pushes to `main` and `agent/*`, and pull requests to `main`:
 
 ### PostgreSQL Backup
 ```bash
-docker compose -f deploy/docker-compose.yml exec -T postgres \
+docker compose --env-file .env -f deploy/docker-compose.yml exec -T postgres \
   pg_dump -U internpilot internpilot > backup_$(date +%Y%m%d_%H%M%S).sql
 ```
 

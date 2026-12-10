@@ -1,0 +1,16 @@
+.git
+.worktrees
+.env
+.env.*
+data
+bin
+dist
+node_modules
+web/node_modules
+web/dist
+browser-worker/node_modules
+browser-worker/dist
+*.log
+coverage.out
+playwright-report
+test-results

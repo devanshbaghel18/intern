@@ -14,6 +14,9 @@ FROM mcr.microsoft.com/playwright:v1.52.0-noble AS runtime
 
 ENV NODE_ENV=production \
     PORT=9090 \
+    HOME=/tmp \
+    XDG_CONFIG_HOME=/tmp/.config \
+    XDG_CACHE_HOME=/tmp/.cache \
     PLAYWRIGHT_HEADLESS=true \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     RESUME_STORAGE_DIR=/data/resumes \

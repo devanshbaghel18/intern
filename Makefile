@@ -52,10 +52,10 @@ docker-up:
 	docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) up -d --build
 
 docker-down:
-	docker compose -f $(COMPOSE_FILE) down
+	docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) down
 
 docker-logs:
-	docker compose -f $(COMPOSE_FILE) logs -f
+	docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) logs -f
 
 docker-ps:
-	docker compose -f $(COMPOSE_FILE) ps
+	docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) ps

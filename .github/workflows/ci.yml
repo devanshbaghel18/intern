@@ -175,6 +175,8 @@ jobs:
   security:
     name: Security, Secrets & Container Hygiene
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -254,10 +256,19 @@ jobs:
           go install golang.org/x/vuln/cmd/govulncheck@latest
           "$(go env GOPATH)/bin/govulncheck" ./...
 
-      - name: Run npm audit on web and browser-worker
+      - name: Set up Node.js for dependency audits
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: |
-          test -f web/package.json && npm --prefix web audit --audit-level=high
-          test -f browser-worker/package.json && npm --prefix browser-worker audit --audit-level=high
+
+      - name: Run npm audit on web
+        working-directory: web
+        run: |
+          test -f package.json || (echo "ERROR: web/package.json missing" && exit 1)
+          npm audit --audit-level=high
+
+      - name: Run npm audit on browser-worker
+        working-directory: browser-worker
+        run: |
+          test -f package.json || (echo "ERROR: browser-worker/package.json missing" && exit 1)
+          npm audit --audit-level=high
