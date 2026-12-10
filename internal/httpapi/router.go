@@ -37,6 +37,7 @@ type apiHandler struct {
 	enqueuer        domain.TaskEnqueuer
 	browserExecutor domain.BrowserExecutor
 	redisPing       func(ctx context.Context) error
+	metrics         *Metrics
 }
 
 // NewRouter constructs the Chi v5 HTTP router implementing docs/contracts/API.md.
@@ -54,6 +55,8 @@ func NewRouter(deps RouterDeps) http.Handler {
 		apiLimiter = auth.NewRateLimiter(deps.Config.APIRatePerMin, 40)
 	}
 
+	metrics := NewMetrics()
+
 	h := &apiHandler{
 		cfg:             deps.Config,
 		logger:          deps.Logger,
@@ -63,18 +66,21 @@ func NewRouter(deps RouterDeps) http.Handler {
 		enqueuer:        deps.Enqueuer,
 		browserExecutor: deps.BrowserExecutor,
 		redisPing:       deps.RedisPing,
+		metrics:         metrics,
 	}
 
 	r := chi.NewRouter()
 	r.Use(RequestIDMiddleware)
+	r.Use(metrics.Middleware)
 	r.Use(CORSMiddleware(deps.Config.CORSOrigins))
 	r.Use(jsonRecoverer)
 	r.Use(AccessLogMiddleware(deps.Logger))
 	r.Use(middleware.Timeout(timeout))
 
-	// Public health and readiness endpoints
+	// Public health, readiness, and metrics endpoints
 	r.Get("/healthz", h.handleHealthz)
 	r.Get("/readyz", h.handleReadyz)
+	r.Get("/metrics", metrics.Handler)
 
 	r.Route("/api/v1", func(r chi.Router) {
 		// Public login route with strict per-IP rate limiting
