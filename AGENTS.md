@@ -90,3 +90,33 @@ All agent coordination is driven by the local `agy-team` CLI:
 ```
 
 Workers NEVER merge directly into main. Integration is the exclusive privilege and responsibility of Main.
+
+---
+
+## 5. InternPilot Architecture & Directory Ownership
+
+Read these canonical docs before implementing any module:
+- `docs/architecture/OVERVIEW.md`
+- `docs/architecture/DATABASE.md`
+- `docs/architecture/DECISIONS.md`
+- `docs/architecture/SECURITY.md`
+- `docs/contracts/DOMAIN_MODELS.md`
+- `docs/contracts/API.md`
+- `docs/contracts/EVENTS.md`
+- `docs/contracts/BROWSER_TASKS.md`
+
+### Shared Contracts Rule
+- All Go packages MUST import `github.com/devansh/internpilot/internal/domain` instead of redefining domain structs, enums, or repository interfaces.
+- Minimum stipend (`min_stipend_monthly`) MUST remain user-configurable (nullable); never hardcode an assumed floor or invent FX rates.
+- LLMs NEVER authorize submissions. Only `internal/application` may issue `submission_authorizations`.
+- Never commit secrets, real credentials, or raw candidate PII in logs.
+
+### Directory Ownership
+- `main` (T1): `AGENTS.md`, `docs/architecture/`, `docs/contracts/`, `go.mod`, `internal/domain/`
+- `database` (T4): `db/migrations/`, `internal/store/`, `internal/evaluation/`
+- `backend` (T2): `cmd/`, `internal/config/`, `internal/platform/`, `internal/auth/`, `internal/application/`, `internal/httpapi/`, `internal/tasks/`, `internal/discovery/`, `internal/preparation/`, `prompts/`, `api/`
+- `frontend` (T3): `web/`
+- `devops` (T5): `deploy/`, `.github/workflows/`, `Makefile`, `.env.example`, `docs/deployment/`, `browser-worker/`
+- `testing` (T6): `tests/`, `testdata/`, `docs/security/`, `docs/testing/`
+- `reviewer` (T7, READ-ONLY): Diff reviews & security audits
+- `research` (T8, READ-ONLY): External APIs & stack verification

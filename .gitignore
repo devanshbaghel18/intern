@@ -1,1 +1,11 @@
 .worktrees/
+.env
+.env.local
+data/
+bin/
+dist/
+node_modules/
+coverage.out
+*.log
+playwright-report/
+test-results/
