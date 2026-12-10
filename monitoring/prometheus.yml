@@ -1,0 +1,70 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+  external_labels:
+    service: internpilot
+    environment: production
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - localhost:9090
+
+  - job_name: internpilot-api
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - api:8080
+        labels:
+          component: api
+
+  - job_name: internpilot-worker
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - worker:9091
+        labels:
+          component: worker
+
+  - job_name: internpilot-browser-worker
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - browser-worker:9090
+        labels:
+          component: browser-worker
+
+  - job_name: internpilot-health-probes
+    metrics_path: /probe
+    params:
+      module:
+        - http_2xx
+    static_configs:
+      - targets:
+          - http://api:8080/healthz
+          - http://api:8080/readyz
+          - http://browser-worker:9090/healthz
+          - http://web:5173/
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: postgres-exporter
+    static_configs:
+      - targets:
+          - postgres-exporter:9187
+        labels:
+          component: postgres
+
+  - job_name: redis-exporter
+    static_configs:
+      - targets:
+          - redis-exporter:9121
+        labels:
+          component: redis
