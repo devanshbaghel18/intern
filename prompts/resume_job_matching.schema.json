@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "required": ["recommended_specialization", "rationale", "matched_keywords", "confidence"],
+  "additionalProperties": false,
+  "properties": {
+    "recommended_specialization": {
+      "type": "string",
+      "enum": ["software_engineering", "backend_engineering", "devops_sre_infra", "general"]
+    },
+    "rationale": {"type": "string"},
+    "matched_keywords": {"type": "array", "items": {"type": "string"}},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}

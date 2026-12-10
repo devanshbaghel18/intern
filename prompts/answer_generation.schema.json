@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "required": ["can_answer", "classification", "answer_text", "supporting_fact_ids", "reason", "confidence"],
+  "additionalProperties": false,
+  "properties": {
+    "can_answer": {"type": "boolean"},
+    "classification": {
+      "type": "string",
+      "enum": ["KNOWN", "APPROVED", "DRAFT", "UNKNOWN", "SENSITIVE", "LEGAL", "MANUAL"]
+    },
+    "answer_text": {"type": "string"},
+    "supporting_fact_ids": {"type": "array", "items": {"type": "string"}},
+    "reason": {"type": "string"},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}

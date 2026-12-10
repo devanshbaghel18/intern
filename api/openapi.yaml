@@ -1,0 +1,492 @@
+openapi: 3.1.0
+info:
+  title: InternPilot API
+  version: 1.0.0
+  description: REST API for InternPilot discovery, eligibility assessment, application preparation, and policy-controlled browser execution.
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+security:
+  - bearerAuth: []
+  - cookieAuth: []
+paths:
+  /healthz:
+    get:
+      summary: Liveness check
+      security: []
+      responses:
+        "200":
+          description: Service is alive
+  /readyz:
+    get:
+      summary: Readiness check (PostgreSQL + Redis)
+      security: []
+      responses:
+        "200":
+          description: Ready
+        "503":
+          description: Degraded
+  /api/v1/auth/login:
+    post:
+      summary: Authenticate owner user and issue session token + HttpOnly cookie
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200":
+          description: Authenticated session
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
+        "429":
+          $ref: "#/components/responses/ErrorResponse"
+  /api/v1/auth/logout:
+    post:
+      summary: Revoke current session
+      responses:
+        "200":
+          description: Logged out
+  /api/v1/auth/me:
+    get:
+      summary: Get authenticated user
+      responses:
+        "200":
+          description: Current user
+  /api/v1/profile:
+    get:
+      summary: Get candidate profile
+      responses:
+        "200":
+          description: Candidate profile
+    put:
+      summary: Create or update candidate profile
+      responses:
+        "200":
+          description: Updated candidate profile
+  /api/v1/profile/seed-default:
+    post:
+      summary: Initialize starter second-year CSE profile (min_stipend_monthly remains null)
+      responses:
+        "200":
+          description: Existing profile returned
+        "201":
+          description: Starter profile seeded
+  /api/v1/preferences:
+    get:
+      summary: Get candidate preferences
+      responses:
+        "200":
+          description: Preferences
+    put:
+      summary: Update candidate preferences
+      responses:
+        "200":
+          description: Updated preferences
+  /api/v1/profile/facts:
+    get:
+      summary: List candidate facts
+      parameters:
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: verification_status
+          schema: { type: string, enum: [verified, unverified, disputed] }
+      responses:
+        "200":
+          description: List of facts
+    post:
+      summary: Create candidate fact
+      responses:
+        "201":
+          description: Created fact
+  /api/v1/profile/facts/{id}:
+    put:
+      summary: Update candidate fact
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Updated fact
+    delete:
+      summary: Delete candidate fact
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Deleted
+  /api/v1/resumes:
+    get:
+      summary: List uploaded resumes
+      responses:
+        "200":
+          description: List of resume versions
+    post:
+      summary: Upload PDF resume (%PDF- verified, stored privately)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                name: { type: string }
+                specialization: { type: string, enum: [software_engineering, backend_engineering, devops_sre_infra, general] }
+                is_default: { type: boolean }
+      responses:
+        "201":
+          description: Resume uploaded
+  /api/v1/resumes/{id}:
+    get:
+      summary: Get resume metadata
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Resume metadata
+    put:
+      summary: Update resume metadata or set default
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Updated resume
+    delete:
+      summary: Archive resume
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Archived
+  /api/v1/resumes/{id}/download:
+    get:
+      summary: Download original PDF attachment
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: PDF binary stream
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+  /api/v1/companies:
+    get:
+      summary: List tracked companies
+      responses:
+        "200":
+          description: List of companies
+    post:
+      summary: Create tracked company
+      responses:
+        "201":
+          description: Created company
+  /api/v1/companies/{id}:
+    get:
+      summary: Get company
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Company
+    put:
+      summary: Update company
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Updated company
+    delete:
+      summary: Delete company
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Deleted
+  /api/v1/companies/{id}/scan:
+    post:
+      summary: Trigger immediate discovery scan for company
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "202":
+          description: Scan queued
+  /api/v1/jobs:
+    get:
+      summary: List discovered jobs with assessments
+      parameters:
+        - in: query
+          name: location
+          schema: { type: string }
+        - in: query
+          name: company_id
+          schema: { type: string, format: uuid }
+        - in: query
+          name: role
+          schema: { type: string }
+        - in: query
+          name: min_stipend
+          schema: { type: integer }
+        - in: query
+          name: work_mode
+          schema: { type: string, enum: [remote, onsite, hybrid, unknown] }
+        - in: query
+          name: min_score
+          schema: { type: integer }
+        - in: query
+          name: eligibility
+          schema: { type: string, enum: [PASS, FAIL, UNKNOWN, NEEDS_REVIEW] }
+        - in: query
+          name: publication_status
+          schema: { type: string, enum: [active, closed, expired, removed, unknown] }
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: sort
+          schema: { type: string, enum: [match_score, posting_date, stipend] }
+        - in: query
+          name: order
+          schema: { type: string, enum: [asc, desc] }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+        - in: query
+          name: offset
+          schema: { type: integer, default: 0 }
+      responses:
+        "200":
+          description: Paginated jobs
+  /api/v1/jobs/stats:
+    get:
+      summary: Get job discovery and eligibility statistics
+      responses:
+        "200":
+          description: Job stats
+  /api/v1/jobs/{id}:
+    get:
+      summary: Get job details and latest assessment summary
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Job with assessment
+  /api/v1/jobs/{id}/assessment:
+    get:
+      summary: Get full job assessment
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Job assessment
+  /api/v1/jobs/{id}/reassess:
+    post:
+      summary: Enqueue reassessment for job
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "202":
+          description: Reassessment queued
+  /api/v1/jobs/{id}/prepare:
+    post:
+      summary: Enqueue application preparation for job
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "202":
+          description: Preparation queued
+  /api/v1/applications:
+    get:
+      summary: List applications
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: company_id
+          schema: { type: string, format: uuid }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+        - in: query
+          name: offset
+          schema: { type: integer, default: 0 }
+      responses:
+        "200":
+          description: Paginated applications
+  /api/v1/applications/stats:
+    get:
+      summary: Get application status statistics
+      responses:
+        "200":
+          description: Application stats
+  /api/v1/applications/{id}:
+    get:
+      summary: Get application detail (application, job, resume, answers, latest_browser_task)
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Application detail
+  /api/v1/applications/{id}/draft:
+    put:
+      summary: Update cover letter, resume version, and draft answers before approval
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Updated application
+  /api/v1/applications/{id}/approve:
+    post:
+      summary: Approve application and queue browser execution / authorization per policy
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Approved application and optional browser task
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
+        "422":
+          $ref: "#/components/responses/ErrorResponse"
+  /api/v1/applications/{id}/reject:
+    post:
+      summary: Reject application
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Rejected application
+  /api/v1/applications/{id}/regenerate:
+    post:
+      summary: Enqueue draft regeneration
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "202":
+          description: Regeneration queued
+  /api/v1/applications/{id}/status:
+    post:
+      summary: Update manual outcome or confirm manual submission
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [SUBMITTED, INTERVIEW, OFFER, OUTCOME_REJECTED, WITHDRAWN] }
+                message: { type: string }
+                confirmation_ref: { type: string }
+      responses:
+        "200":
+          description: Updated application
+  /api/v1/applications/{id}/events:
+    get:
+      summary: List immutable application timeline events
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Timeline events
+  /api/v1/control/discovery/scan:
+    post:
+      summary: Trigger discovery scan across all enabled companies
+      responses:
+        "202":
+          description: Scan queued
+  /api/v1/control/discovery/pause:
+    post:
+      summary: Pause or resume discovery scanning
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [paused]
+              properties:
+                paused: { type: boolean }
+      responses:
+        "200":
+          description: Updated preferences
+  /api/v1/control/applications/pause:
+    post:
+      summary: Pause or resume application execution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [paused]
+              properties:
+                paused: { type: boolean }
+      responses:
+        "200":
+          description: Updated preferences
+  /api/v1/control/status:
+    get:
+      summary: System control plane health and status
+      responses:
+        "200":
+          description: Control status
+  /api/v1/activity:
+    get:
+      summary: Recent audit and activity feed
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: Activity items
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: internpilot_session
+  parameters:
+    UUIDPathID:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, details, request_id]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: object }
+            request_id: { type: string }
+  responses:
+    ErrorResponse:
+      description: Error envelope
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"

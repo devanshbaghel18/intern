@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "required": ["classification", "reason", "confidence"],
+  "additionalProperties": false,
+  "properties": {
+    "classification": {
+      "type": "string",
+      "enum": ["KNOWN", "APPROVED", "DRAFT", "UNKNOWN", "SENSITIVE", "LEGAL", "MANUAL"]
+    },
+    "reason": {"type": "string"},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}
