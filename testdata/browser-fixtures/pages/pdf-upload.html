@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PDF Resume Upload Verification Fixture</title>
+</head>
+<body>
+  <main>
+    <h1>PDF Resume Upload Test</h1>
+    <form id="pdf_upload_form" action="/submit?fixture=pdf-upload" method="POST" enctype="multipart/form-data">
+      <div>
+        <label for="full_name">Full Name *</label>
+        <input id="full_name" name="full_name" type="text" required />
+      </div>
+      <div>
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" required />
+      </div>
+      <div>
+        <label for="resume">Resume PDF File *</label>
+        <input id="resume" name="resume" type="file" accept=".pdf,application/pdf" required />
+        <p id="selected-file-name" data-testid="uploaded-filename"></p>
+      </div>
+      <button type="submit" id="submit_pdf">Upload &amp; Submit</button>
+    </form>
+  </main>
+  <script>
+    document.getElementById('resume').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      document.getElementById('selected-file-name').textContent = file ? file.name : '';
+    });
+  </script>
+</body>
+</html>

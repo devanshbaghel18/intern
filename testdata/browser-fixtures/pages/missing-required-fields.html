@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Missing Required Fields Fixture</title>
+</head>
+<body>
+  <main>
+    <h1>Application with Missing Required Candidate Fields</h1>
+    <form id="missing_fields_form" action="/submit?fixture=missing-required" method="POST">
+      <div>
+        <label for="full_name">Full Name *</label>
+        <input id="full_name" name="full_name" type="text" required aria-required="true" />
+      </div>
+      <div>
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" required aria-required="true" />
+      </div>
+      <div>
+        <label for="phone">Phone Number *</label>
+        <input id="phone" name="phone" type="tel" required aria-required="true" />
+      </div>
+      <div>
+        <label for="portfolio_url">Portfolio URL *</label>
+        <input id="portfolio_url" name="portfolio_url" type="url" required aria-required="true" />
+      </div>
+      <button type="submit" id="submit_missing">Submit Application</button>
+    </form>
+  </main>
+</body>
+</html>

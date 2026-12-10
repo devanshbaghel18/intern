@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Apply (Multi-Step) — Platform Intern | VectorStack</title>
+  <style>
+    .step { display: none; }
+    .step.active { display: block; }
+  </style>
+</head>
+<body>
+  <main data-ats="ashby-fixture">
+    <h1>Platform Intern — VectorStack</h1>
+    <p id="step-indicator">Step 1 of 3</p>
+    <form id="multi_step_form" action="/submit?fixture=multi-step" method="POST" enctype="multipart/form-data">
+      <section class="step active" data-step="1">
+        <h2>Step 1: Contact Information</h2>
+        <div>
+          <label for="full_name">Full Name *</label>
+          <input id="full_name" name="full_name" type="text" required />
+        </div>
+        <div>
+          <label for="email">Email Address *</label>
+          <input id="email" name="email" type="email" required />
+        </div>
+        <div>
+          <label for="phone">Phone Number</label>
+          <input id="phone" name="phone" type="tel" />
+        </div>
+        <button type="button" id="next_step_1" onclick="goStep(2)">Next</button>
+      </section>
+
+      <section class="step" data-step="2">
+        <h2>Step 2: Academic Background</h2>
+        <div>
+          <label for="university">University *</label>
+          <input id="university" name="university" type="text" required />
+        </div>
+        <div>
+          <label for="degree">Degree *</label>
+          <input id="degree" name="degree" type="text" required />
+        </div>
+        <div>
+          <label for="graduation_year">Graduation Year *</label>
+          <input id="graduation_year" name="graduation_year" type="text" required />
+        </div>
+        <div>
+          <label for="github_url">GitHub URL</label>
+          <input id="github_url" name="github_url" type="url" />
+        </div>
+        <button type="button" id="prev_step_2" onclick="goStep(1)">Back</button>
+        <button type="button" id="next_step_2" onclick="goStep(3)">Next</button>
+      </section>
+
+      <section class="step" data-step="3">
+        <h2>Step 3: Resume &amp; Submit</h2>
+        <div>
+          <label for="resume">Upload Resume (PDF) *</label>
+          <input id="resume" name="resume" type="file" accept=".pdf,application/pdf" required />
+        </div>
+        <div>
+          <label for="why_company">Why do you want to join?</label>
+          <textarea id="why_company" name="why_company" rows="3"></textarea>
+        </div>
+        <button type="button" id="prev_step_3" onclick="goStep(2)">Back</button>
+        <button type="submit" id="submit_multi_step">Submit Application</button>
+      </section>
+    </form>
+  </main>
+  <script>
+    function goStep(n) {
+      document.querySelectorAll('.step').forEach(function (el) {
+        el.classList.toggle('active', Number(el.dataset.step) === n);
+      });
+      document.getElementById('step-indicator').textContent = 'Step ' + n + ' of 3';
+    }
+  </script>
+</body>
+</html>

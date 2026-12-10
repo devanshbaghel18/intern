@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Apply (Dropdowns &amp; Radios) — Cloud Intern | NimbusPay</title>
+</head>
+<body>
+  <main data-ats="lever-fixture">
+    <h1>Cloud &amp; DevOps Engineering Intern</h1>
+    <form id="dropdowns_radios_form" action="/submit?fixture=dropdowns-radios" method="POST" enctype="multipart/form-data">
+      <div>
+        <label for="full_name">Full Name *</label>
+        <input id="full_name" name="full_name" type="text" required />
+      </div>
+      <div>
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" required />
+      </div>
+      <div>
+        <label for="graduation_year">Expected Graduation Year *</label>
+        <select id="graduation_year" name="graduation_year" required>
+          <option value="">-- Select Year --</option>
+          <option value="2027">2027</option>
+          <option value="2028">2028</option>
+          <option value="2029">2029</option>
+          <option value="2030">2030</option>
+        </select>
+      </div>
+      <div>
+        <label for="degree">Degree Program *</label>
+        <select id="degree" name="degree" required>
+          <option value="">-- Select Degree --</option>
+          <option value="B.Tech CSE (AI & ML)">B.Tech CSE (AI &amp; ML)</option>
+          <option value="B.Tech CSE">B.Tech CSE</option>
+          <option value="M.Tech">M.Tech</option>
+          <option value="PhD">PhD</option>
+        </select>
+      </div>
+      <fieldset>
+        <legend>Preferred Work Mode *</legend>
+        <label><input type="radio" name="work_mode" value="remote" required /> Remote</label>
+        <label><input type="radio" name="work_mode" value="hybrid" /> Hybrid</label>
+        <label><input type="radio" name="work_mode" value="onsite" /> Onsite</label>
+      </fieldset>
+      <div>
+        <label for="resume">Resume (PDF) *</label>
+        <input id="resume" name="resume" type="file" accept=".pdf,application/pdf" required />
+      </div>
+      <button type="submit" id="submit_dropdowns">Submit Application</button>
+    </form>
+  </main>
+</body>
+</html>
