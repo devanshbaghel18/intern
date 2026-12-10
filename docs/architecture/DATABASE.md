@@ -276,3 +276,29 @@ Append-only timeline:
 - `ip_address` TEXT
 - `details JSONB NOT NULL DEFAULT '{}'::jsonb`
 - `created_at TIMESTAMPTZ NOT NULL DEFAULT now()`
+
+
+---
+
+## 3. Multi-Tenant SaaS Extension (`000002_multi_tenant_saas`)
+
+### 3.1 New Tenancy & Auth Tables
+- **`tenants`**: `id UUID PK`, `name TEXT NOT NULL`, `slug TEXT UNIQUE NOT NULL`, `plan TEXT NOT NULL DEFAULT 'personal'`, `created_at`, `updated_at`.
+- **`tenant_memberships`**: `id UUID PK`, `tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE`, `user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE`, `role TEXT NOT NULL CHECK (role IN ('owner','member'))`, `created_at`, `UNIQUE(tenant_id, user_id)`.
+- **`users` additions**: `full_name TEXT`, `email_verified_at TIMESTAMPTZ`, `deleted_at TIMESTAMPTZ`.
+- **`auth_sessions` additions**: `tenant_id UUID REFERENCES tenants(id) ON DELETE CASCADE`.
+- **`email_verification_tokens`**: `id UUID PK`, `user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE`, `token_hash TEXT UNIQUE NOT NULL`, `expires_at TIMESTAMPTZ NOT NULL`, `used_at TIMESTAMPTZ`, `created_at`.
+- **`password_reset_tokens`**: `id UUID PK`, `user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE`, `token_hash TEXT UNIQUE NOT NULL`, `expires_at TIMESTAMPTZ NOT NULL`, `used_at TIMESTAMPTZ`, `created_at`.
+
+### 3.2 Structured Resume & Skill Intelligence Tables
+- **`resume_documents`**: `id UUID PK`, `tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE`, `candidate_id UUID NOT NULL REFERENCES candidate_profiles(id) ON DELETE CASCADE`, `object_key TEXT NOT NULL`, `original_filename TEXT NOT NULL`, `mime_type TEXT NOT NULL CHECK (mime_type IN ('application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document'))`, `file_size_bytes BIGINT NOT NULL`, `sha256_hash TEXT NOT NULL`, `parsing_status TEXT NOT NULL CHECK (parsing_status IN ('PENDING','PROCESSING','EXTRACTED','FAILED'))`, `parsing_error TEXT`, `created_at`, `updated_at`.
+- **`resume_extractions`**: `id UUID PK`, `tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE`, `resume_document_id UUID NOT NULL REFERENCES resume_documents(id) ON DELETE CASCADE`, `model_version TEXT NOT NULL`, `prompt_version TEXT NOT NULL`, `raw_structured_json JSONB NOT NULL`, `uncertainties JSONB NOT NULL DEFAULT '[]'::jsonb`, `status TEXT NOT NULL CHECK (status IN ('PENDING_CONFIRMATION','CONFIRMED','SUPERSEDED'))`, `confirmed_at TIMESTAMPTZ`, `created_at`.
+- **`candidate_skills`**: `id UUID PK`, `tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE`, `candidate_id UUID NOT NULL REFERENCES candidate_profiles(id) ON DELETE CASCADE`, `skill_name TEXT NOT NULL`, `category TEXT NOT NULL`, `evidence TEXT`, `source_section TEXT`, `evidence_type TEXT NOT NULL CHECK (evidence_type IN ('EXPLICIT_MENTION','PROJECT_EXPERIENCE','PROFESSIONAL_EMPLOYMENT','COURSEWORK','LEARNING','INFERRED_LIMITED'))`, `proficiency TEXT NOT NULL DEFAULT 'FAMILIAR'`, `confidence NUMERIC(4,3) NOT NULL DEFAULT 0.0`, `verification_status TEXT NOT NULL CHECK (verification_status IN ('PENDING_CONFIRMATION','CONFIRMED','REJECTED'))`, `resume_document_id UUID REFERENCES resume_documents(id) ON DELETE SET NULL`, `created_at`, `updated_at`.
+- **`candidate_projects`**, **`candidate_education`**, **`candidate_experience`**: tenant-scoped structured tables (`tenant_id`, `candidate_id`, `verification_status`, `resume_document_id`, `created_at`, `updated_at`) for confirmed and pending-confirmation profile items.
+- **`external_account_connections`**: `id UUID PK`, `tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE`, `user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE`, `provider TEXT NOT NULL`, `encrypted_credentials BYTEA`, `status TEXT NOT NULL`, `created_at`, `updated_at`.
+
+### 3.3 `tenant_id` Scoping & Row-Level Security (RLS)
+- Add `tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE` (backfilled for any existing single-tenant row) to:
+  `candidate_profiles`, `preferences`, `candidate_facts`, `resume_versions`, `job_assessments`, `applications`, `application_answers`, `application_events`, `browser_tasks`, `submission_authorizations`, `audit_logs`.
+- Global shared tables remain without `tenant_id`: `companies`, `job_sources`, `jobs`.
+- Enable PostgreSQL Row-Level Security (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`) on tenant-owned tables using `current_setting('app.current_tenant_id', true)::uuid`, while also enforcing `WHERE tenant_id = $1` in every repository method.

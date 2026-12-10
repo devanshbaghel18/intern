@@ -84,3 +84,16 @@ Arbitrary state transitions MUST return `domain.ErrInvalidStateTransition`.
 - `company_preference`: 0–10
 
 Hard eligibility failure (`eligibility_outcome == FAIL`) MUST keep `priority == EXCLUDED` regardless of `match_score`.
+
+
+---
+
+## 3. Multi-Tenant & Skill Intelligence Models (Milestone 1+)
+- `Tenant`: `id`, `name`, `slug`, `plan` (`personal`), `created_at`, `updated_at`
+- `TenantMembership`: `id`, `tenant_id`, `user_id`, `role` (`owner` | `member`), `created_at`
+- `ResumeDocument`: `id`, `tenant_id`, `candidate_id`, `object_key`, `original_filename`, `mime_type` (`application/pdf` | `application/vnd.openxmlformats-officedocument.wordprocessingml.document`), `file_size_bytes`, `sha256_hash`, `parsing_status` (`PENDING` | `PROCESSING` | `EXTRACTED` | `FAILED`), `parsing_error`
+- `SkillEvidenceType`: `EXPLICIT_MENTION` | `PROJECT_EXPERIENCE` | `PROFESSIONAL_EMPLOYMENT` | `COURSEWORK` | `LEARNING` | `INFERRED_LIMITED`
+- `SkillVerificationStatus`: `PENDING_CONFIRMATION` | `CONFIRMED` | `REJECTED`
+- `CandidateSkill`: `id`, `tenant_id`, `candidate_id`, `skill_name`, `category`, `evidence`, `source_section`, `evidence_type`, `proficiency`, `confidence` (0..1), `verification_status`, `resume_document_id`
+- `CandidateProject`, `CandidateEducation`, `CandidateExperience`: tenant-scoped structured records with `verification_status` (`PENDING_CONFIRMATION` | `CONFIRMED` | `REJECTED`) and `resume_document_id`.
+- `ObjectStorage` interface: `PutObject`, `GetObject`, `DeleteObject`, `SignedURL` (short-lived, private).

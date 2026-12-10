@@ -1,26 +1,31 @@
-# InternPilot — Implementation Roadmap
+# InternPilot — Multi-User SaaS Implementation Roadmap
 
-## Phase 1: Foundation, Architecture & Contracts (Complete)
-- System architecture, database schema, security boundaries, and API/event/browser-task contracts in `docs/architecture/` and `docs/contracts/`.
-- Shared Go domain models, enums, interfaces, and typed errors in `internal/domain/`.
-- 16-table PostgreSQL schema with UUID primary keys, deduplication constraints, and advisory-locked migrations in `db/migrations/` and `internal/store/`.
+## Baseline (Already Implemented & Verified)
+- Core Go modular monolith (`cmd/api`, `cmd/worker`, `internal/httpapi`, `internal/auth`, `internal/store`, `internal/application`, `internal/platform`, `internal/tasks`).
+- Shared global ATS discovery (`internal/discovery`: Greenhouse, Lever, Ashby, generic JSON-LD/HTML, deduplication, Asynq scheduling).
+- Deterministic 11-filter eligibility + LLM extraction + 100-point scoring (`internal/evaluation`).
+- Application preparation + versioned prompts (`internal/preparation`, `prompts/`).
+- Isolated Playwright `browser-worker/` with anti-SSRF and zero-bypass stops.
+- React + TypeScript + Vite + Tailwind CSS dashboard (`web/`) and Docker/Compose/CI/Monitoring (`deploy/`, `monitoring/`, `scripts/`).
 
-## Phase 2: Core Backend, Discovery & Evaluation (Complete)
-- Chi HTTP API, bcrypt + SHA-256 session auth, rate limiting, and Asynq background task orchestration (`cmd/api/`, `cmd/worker/`, `internal/httpapi/`, `internal/auth/`, `internal/tasks/`).
-- ATS discovery connectors (Greenhouse, Lever, Ashby, generic JSON-LD/HTML) with normalization, deduplication, and failure-isolated scheduling (`internal/discovery/`).
-- Deterministic 11-filter eligibility engine, stipend/location/academic-year parsers, untrusted-input LLM extractor, and 100-point scoring (`internal/evaluation/`).
+## Milestone 1 — Multi-User Foundation (Current Priority)
+- Multi-user registration, login, email verification, password reset, account settings, data export, and account deletion.
+- `tenants` + `tenant_memberships` + `tenant_id` scoping across all tenant-owned tables and repositories + PostgreSQL RLS.
+- Private object storage abstraction (`ObjectStorage`: local filesystem + MinIO/S3) with PDF & DOCX upload support (`resume_documents`).
+- AI resume extraction engine (`resume_extractions`, `candidate_skills`, `candidate_projects`, `candidate_education`, `candidate_experience`) with `PENDING_CONFIRMATION` gating.
+- Frontend onboarding flow: Landing -> Register -> Upload Resume -> Extraction Status -> Profile Confirmation -> Preference Setup.
 
-## Phase 3: AI Preparation, Browser Automation & Dashboard (Complete)
-- Verified candidate facts, PDF resume management, question classification (`KNOWN`/`APPROVED`/`DRAFT`/`UNKNOWN`/`SENSITIVE`/`LEGAL`/`MANUAL`), and versioned prompts (`internal/preparation/`, `prompts/`).
-- Isolated TypeScript/Playwright `browser-worker/` with anti-SSRF `DomainValidator`, `MONITOR`/`ASSISTED`/`AUTO` policy enforcement, and zero-bypass stops for CAPTCHA/MFA/unknown fields.
-- React + TypeScript + Vite + Tailwind CSS dashboard (`web/`) covering overview, opportunity explorer, job detail, profile/facts, resumes, preferences, review queue, application tracker, and control panel.
+## Milestone 2 — Personalized Discovery
+- Global shared `companies`, `job_sources`, `jobs` evaluated independently per tenant/user (`job_assessments`).
+- Reassessment triggers when a user confirms/updates their profile or preferences.
+- Personalized dashboard and opportunity explorer.
 
-## Phase 4: Observability, Acceptance Testing & Operations (In Progress)
-- `TASK-020` (`backend`): Prometheus `/metrics` endpoint and full API lifecycle integration test.
-- `TASK-021` (`testing`): `ACCEPTANCE_CRITERIA.md`, `TEST_REPORT.md`, `SECURITY_FINDINGS.md`, and concurrency/idempotency tests.
-- `TASK-022` (`devops`): `scripts/` operational helpers, `monitoring/` Prometheus + Grafana configs, and complete `docs/deployment/` runbooks.
+## Milestone 3 — Application Intelligence
+- Per-user resume version selection, answer bank, cover letter generation, and review queue.
+- Strict tenant isolation on all generated materials.
 
-## Phase 5: Production Hardening & Live Beta
-- Run live PostgreSQL + Redis + Docker Compose stack smoke tests in CI/staging.
-- Configure production TLS, DNS, backup/restore drills, and real LLM provider credentials.
-- Monitor initial assisted-mode runs before enabling scoped `AUTO` submission policies.
+## Milestone 4 — Application Execution
+- Per-user isolated Playwright `BrowserContext` execution, private resume download/transfer, submission authorization, and tracking.
+
+## Milestone 5 — SaaS Readiness
+- Comprehensive multi-tenant IDOR & isolation tests (`tests/`), rate limiting, backup/recovery drills, monitoring, and privacy documentation.
