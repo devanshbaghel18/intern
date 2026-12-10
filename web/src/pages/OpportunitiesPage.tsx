@@ -17,7 +17,7 @@ import type {
   PublicationStatus,
   WorkMode,
 } from '../types/api';
-import { formatDate, formatEnumLabel, formatStipend } from '../utils/format';
+import { formatDate, formatEnumLabel, formatStipend, safeExternalUrl } from '../utils/format';
 
 const PAGE_SIZE = 20;
 
@@ -569,9 +569,9 @@ export function OpportunitiesPage() {
                   >
                     Inspect
                   </Link>
-                  {job.official_job_url && (
+                  {safeExternalUrl(job.official_job_url) && (
                     <a
-                      href={job.official_job_url}
+                      href={safeExternalUrl(job.official_job_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Open official posting for ${job.title}`}

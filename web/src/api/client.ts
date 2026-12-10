@@ -34,8 +34,6 @@ import type {
   User,
 } from '../types/api';
 
-const TOKEN_STORAGE_KEY = 'internpilot_auth_token';
-
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -53,29 +51,18 @@ export class ApiError extends Error {
 }
 
 let unauthorizedHandler: (() => void) | null = null;
+let inMemoryToken: string | null = null;
 
 export function setUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
 
 export function getStoredToken(): string | null {
-  try {
-    return window.localStorage.getItem(TOKEN_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return inMemoryToken;
 }
 
 export function setStoredToken(token: string | null): void {
-  try {
-    if (token) {
-      window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
-    } else {
-      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
-    }
-  } catch {
-    // Ignore storage errors in restricted contexts
-  }
+  inMemoryToken = token || null;
 }
 
 function buildQuery(params: Record<string, unknown>): string {

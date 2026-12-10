@@ -12,7 +12,7 @@ import {
   type ApplicationStatus,
   type Company,
 } from '../types/api';
-import { formatDateTime, formatEnumLabel } from '../utils/format';
+import { formatDateTime, formatEnumLabel, safeExternalUrl } from '../utils/format';
 
 const ALL_STATUSES: ApplicationStatus[] = [
   'PREPARED',
@@ -388,9 +388,9 @@ export function ApplicationsPage() {
                       ? ` · Confirmation Ref: ${detail.application.confirmation_ref}`
                       : ''}
                   </p>
-                  {detail.job?.application_url && (
+                  {safeExternalUrl(detail.job?.application_url) && (
                     <a
-                      href={detail.job.application_url}
+                      href={safeExternalUrl(detail.job?.application_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"

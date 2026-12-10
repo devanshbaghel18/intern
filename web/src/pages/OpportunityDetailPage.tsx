@@ -18,7 +18,7 @@ import {
   toneForPriority,
 } from '../components/badgeTones';
 import type { JobAssessment, JobWithAssessment } from '../types/api';
-import { formatDate, formatDateTime, formatStipend } from '../utils/format';
+import { formatDate, formatDateTime, formatStipend, safeExternalUrl } from '../utils/format';
 
 interface BreakdownBarProps {
   label: string;
@@ -246,9 +246,9 @@ export function OpportunityDetailPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {job.official_job_url && (
+            {safeExternalUrl(job.official_job_url) && (
               <a
-                href={job.official_job_url}
+                href={safeExternalUrl(job.official_job_url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
