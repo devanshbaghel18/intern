@@ -50,13 +50,19 @@ This document describes all environment variables used by InternPilot across the
 
 ---
 
-## 4. Private File Storage
+## 4. Private File & Object Storage
 
 | Variable | Default | Used By | Description |
 |---|---|---|---|
 | `RESUME_STORAGE_DIR` | `./data/resumes` | API, Worker, Browser Worker | Private directory for uploaded/tailored PDFs (`/data/resumes` in containers) |
 | `MAX_RESUME_SIZE_BYTES` | `10485760` (10 MiB) | API (`internal/config`) | Maximum upload size (`1` to `50MiB`; `RESUME_MAX_SIZE_BYTES` in Compose) |
 | `SCREENSHOT_STORAGE_DIR` | `./data/screenshots` | Browser Worker, API | Private directory for browser screenshots (`/data/screenshots` in containers) |
+| `OBJECT_STORAGE_PROVIDER` | `s3` | API, Worker | Object storage backend (`local` or `s3`) |
+| `S3_ENDPOINT` | `http://minio:9000` | API, Worker | S3-compatible endpoint URL (`http://minio:9000` in Compose, `http://localhost:9000` locally) |
+| `S3_BUCKET` | `internpilot-resumes` | API, Worker | Private bucket name for resume objects (never exposed via public URLs) |
+| `S3_ACCESS_KEY` | `internpilot_minio` | API, Worker, MinIO | S3 access key / `MINIO_ROOT_USER` in dev Compose |
+| `S3_SECRET_KEY` | *(required in Compose)* | API, Worker, MinIO | S3 secret key / `MINIO_ROOT_PASSWORD` in dev Compose |
+| `S3_USE_SSL` | `false` | API, Worker | Enable TLS (`true` in production S3 deployments, `false` for internal dev MinIO) |
 
 ---
 
