@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "required": ["cover_letter", "supporting_fact_ids", "uncertainties", "confidence"],
+  "additionalProperties": false,
+  "properties": {
+    "cover_letter": {"type": "string"},
+    "supporting_fact_ids": {"type": "array", "items": {"type": "string"}},
+    "uncertainties": {"type": "array", "items": {"type": "string"}},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}

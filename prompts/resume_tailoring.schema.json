@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "required": ["emphasized_skills", "highlighted_projects", "supporting_fact_ids", "uncertainties"],
+  "additionalProperties": false,
+  "properties": {
+    "emphasized_skills": {"type": "array", "items": {"type": "string"}},
+    "highlighted_projects": {"type": "array", "items": {"type": "string"}},
+    "supporting_fact_ids": {"type": "array", "items": {"type": "string"}},
+    "uncertainties": {"type": "array", "items": {"type": "string"}}
+  }
+}

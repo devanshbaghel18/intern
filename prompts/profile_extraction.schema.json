@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "required": ["facts", "uncertainties"],
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["category", "fact_key", "fact_value"],
+        "properties": {
+          "category": {"type": "string"},
+          "fact_key": {"type": "string"},
+          "fact_value": {"type": "string"}
+        }
+      }
+    },
+    "uncertainties": {
+      "type": "array",
+      "items": {"type": "string"}
+    }
+  }
+}
