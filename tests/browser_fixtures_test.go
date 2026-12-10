@@ -190,4 +190,15 @@ func TestBrowserFixtureSubmitPDFAndConfirmationXSSGuard(t *testing.T) {
 	if !strings.Contains(string(xssBody), "&lt;script&gt;alert(1)&lt;/script&gt;") {
 		t.Fatal("confirmation endpoint did not HTML-escape ref parameter")
 	}
+
+	// 5) Oversized request body (> 10 MiB) must be rejected with 413 Request Entity Too Large.
+	oversized := bytes.NewReader(bytes.Repeat([]byte("a"), (10<<20)+1024))
+	overResp, err := srv.Client().Post(srv.URL+"/submit", "application/x-www-form-urlencoded", oversized)
+	if err != nil {
+		t.Fatalf("POST /submit oversized: %v", err)
+	}
+	overResp.Body.Close()
+	if overResp.StatusCode != http.StatusRequestEntityTooLarge {
+		t.Fatalf("expected 413 on oversized body, got %d", overResp.StatusCode)
+	}
 }

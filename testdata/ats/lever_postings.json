@@ -40,7 +40,7 @@
     },
     "tags": ["internship", "graduate-only"],
     "createdAt": 1796198400000,
-    "workplaceType": "on-site",
+    "workplaceType": "onsite",
     "country": "IN",
     "description": "<p>Conduct applied research on retrieval-augmented generation and LLM evaluation.</p>",
     "descriptionPlain": "Conduct applied research on retrieval-augmented generation and LLM evaluation.",

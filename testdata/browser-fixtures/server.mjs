@@ -87,7 +87,14 @@ function extractMultipartFields(buf, contentType) {
 
 export function createFixtureServer() {
   return http.createServer(async (req, res) => {
-    const u = new URL(req.url || "/", "http://127.0.0.1");
+    let u;
+    try {
+      u = new URL(req.url || "/", "http://127.0.0.1");
+    } catch {
+      res.writeHead(400, { "Content-Type": "text/plain" });
+      res.end("invalid request URL");
+      return;
+    }
     const pathname = u.pathname;
 
     if (req.method === "GET" && pathname === "/healthz") {
@@ -116,7 +123,8 @@ export function createFixtureServer() {
     }
 
     if (req.method === "GET" && pathname === "/slow-timeout") {
-      let delayMs = Number(u.searchParams.get("delay_ms") ?? "5000");
+      const rawDelay = u.searchParams.get("delay_ms");
+      let delayMs = rawDelay === null || rawDelay.trim() === "" ? 5000 : Number(rawDelay);
       if (!Number.isFinite(delayMs) || delayMs < 0) delayMs = 5000;
       if (delayMs > 30000) delayMs = 30000;
 

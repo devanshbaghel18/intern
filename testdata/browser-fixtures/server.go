@@ -3,6 +3,7 @@ package browserfixtures
 import (
 	"bytes"
 	"embed"
+	"errors"
 	"fmt"
 	"html"
 	"io"
@@ -105,7 +106,11 @@ func NewHandler() http.Handler {
 	return mux
 }
 
+const maxSubmitBodyBytes = 10 << 20
+
 func handleSubmit(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxSubmitBodyBytes)
+
 	fixture := r.URL.Query().Get("fixture")
 	if fixture == "" {
 		fixture = "single-page"
@@ -115,7 +120,12 @@ func handleSubmit(w http.ResponseWriter, r *http.Request) {
 	var uploadedName string
 
 	if strings.HasPrefix(contentType, "multipart/form-data") {
-		if err := r.ParseMultipartForm(10 << 20); err != nil {
+		if err := r.ParseMultipartForm(maxSubmitBodyBytes); err != nil {
+			var maxBytesErr *http.MaxBytesError
+			if errors.As(err, &maxBytesErr) {
+				http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+				return
+			}
 			http.Error(w, "invalid multipart form", http.StatusBadRequest)
 			return
 		}
@@ -139,6 +149,11 @@ func handleSubmit(w http.ResponseWriter, r *http.Request) {
 		}
 	} else {
 		if err := r.ParseForm(); err != nil {
+			var maxBytesErr *http.MaxBytesError
+			if errors.As(err, &maxBytesErr) {
+				http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+				return
+			}
 			http.Error(w, "invalid form body", http.StatusBadRequest)
 			return
 		}

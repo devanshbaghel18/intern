@@ -79,6 +79,11 @@ func TestATSLeverFixture(t *testing.T) {
 		if p.ID == "" || p.Text == "" || !strings.HasPrefix(p.ApplyURL, "https://jobs.lever.co/") {
 			t.Fatalf("invalid lever posting: %+v", p)
 		}
+		switch p.WorkplaceType {
+		case "onsite", "hybrid", "remote", "unspecified":
+		default:
+			t.Fatalf("invalid lever workplaceType %q on posting %s", p.WorkplaceType, p.ID)
+		}
 		if p.Categories.Commitment == "" || p.DescriptionPlain == "" {
 			t.Fatalf("missing commitment or descriptionPlain on lever posting %s", p.ID)
 		}
@@ -180,12 +185,12 @@ func TestATSMalformedAndClosedFixture(t *testing.T) {
 	}
 
 	requiredIDs := map[string]bool{
-		"malformed_truncated_json":       false,
-		"malformed_wrong_root_type":      false,
-		"closed_and_removed_greenhouse":  false,
-		"closed_ashby_unlisted":          false,
-		"unsafe_ssrf_application_url":    false,
-		"xss_and_missing_title":          false,
+		"malformed_truncated_json":      false,
+		"malformed_wrong_root_type":     false,
+		"closed_and_removed_greenhouse": false,
+		"closed_ashby_unlisted":         false,
+		"unsafe_ssrf_application_url":   false,
+		"xss_and_missing_title":         false,
 	}
 	for _, c := range bundle.Cases {
 		if _, ok := requiredIDs[c.ID]; ok {

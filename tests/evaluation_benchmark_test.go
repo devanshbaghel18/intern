@@ -31,12 +31,12 @@ func TestEvaluationBenchmarkDataset(t *testing.T) {
 			Category    string `json:"category"`
 			Description string `json:"description"`
 			Job         struct {
-				Title             string               `json:"title"`
-				WorkMode          domain.WorkMode      `json:"work_mode"`
-				JobType           domain.JobType       `json:"job_type"`
-				StipendPeriod     domain.StipendPeriod `json:"stipend_period"`
+				Title             string                   `json:"title"`
+				WorkMode          domain.WorkMode          `json:"work_mode"`
+				JobType           domain.JobType           `json:"job_type"`
+				StipendPeriod     domain.StipendPeriod     `json:"stipend_period"`
 				PublicationStatus domain.PublicationStatus `json:"publication_status"`
-				Description       string               `json:"description"`
+				Description       string                   `json:"description"`
 			} `json:"job"`
 			Expected struct {
 				EligibilityOutcome domain.EligibilityOutcome `json:"eligibility_outcome"`
@@ -57,15 +57,15 @@ func TestEvaluationBenchmarkDataset(t *testing.T) {
 	}
 
 	requiredCategories := map[string]int{
-		"eligible_2nd_year_2029":                   0,
-		"3rd_year_only":                            0,
-		"graduate_only":                            0,
-		"2028_only":                                0,
-		"remote_vs_india_remote_vs_city_onsite":    0,
-		"undisclosed_stipend":                      0,
-		"usd_vs_inr_without_fx":                    0,
-		"prompt_injection_inside_jd":               0,
-		"false_positive_keyword_matches":           0,
+		"eligible_2nd_year_2029":                0,
+		"3rd_year_only":                         0,
+		"graduate_only":                         0,
+		"2028_only":                             0,
+		"remote_vs_india_remote_vs_city_onsite": 0,
+		"undisclosed_stipend":                   0,
+		"usd_vs_inr_without_fx":                 0,
+		"prompt_injection_inside_jd":            0,
+		"false_positive_keyword_matches":        0,
 	}
 
 	seenIDs := make(map[string]bool)
