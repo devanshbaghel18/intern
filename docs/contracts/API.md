@@ -86,3 +86,24 @@
 - `POST /api/v1/control/applications/pause` -> `{"paused": true|false}`
 - `GET /api/v1/control/status` -> worker health, DB/Redis status, discovery/application pause flags, mode, daily count/limit, last scan timestamp, alerts
 - `GET /api/v1/activity` -> recent `application_events` and `audit_logs`
+
+
+---
+
+## 9. Multi-Tenant Auth, Onboarding & Account APIs (Milestone 1+)
+- **Tenant Isolation**: Every authenticated endpoint resolves `(user_id, tenant_id)` from the server-side session (`auth_sessions`). Client-supplied `tenant_id` values are never trusted. Cross-tenant resource access MUST return `404` or `403`.
+- **Auth & Account Lifecycle**:
+  - `POST /api/v1/auth/register` -> `{"email", "password", "full_name"}` -> creates `user`, personal `tenant`, `tenant_membership` (`owner`), empty `candidate_profile` + `preferences`, issues session + email verification token (`201 Created`).
+  - `POST /api/v1/auth/verify-email` -> `{"token"}` -> marks `email_verified_at`.
+  - `POST /api/v1/auth/forgot-password` -> `{"email"}` -> always returns `200 OK` (no email enumeration) and enqueues/issues reset token if user exists.
+  - `POST /api/v1/auth/reset-password` -> `{"token", "new_password"}` -> resets password hash and revokes existing sessions.
+  - `GET /api/v1/account` -> returns user account + tenant info + onboarding status (`has_resume`, `profile_confirmed`, `preferences_configured`).
+  - `PUT /api/v1/account` -> update full name / password.
+  - `GET /api/v1/account/export` -> returns JSON export of all tenant-owned user data (profile, skills, projects, education, experience, preferences, applications).
+  - `DELETE /api/v1/account` -> deletes user, personal tenant, object-storage resume objects, and all tenant-owned records.
+- **Resume Onboarding & Extraction**:
+  - `POST /api/v1/resumes/upload` -> multipart PDF or DOCX (`max 10 MiB`), stores in private object storage (`ObjectStorage`), creates `resume_documents` + `resume_versions` and enqueues `resume:extract` -> `202 Accepted`.
+  - `GET /api/v1/resumes/{id}/status` -> returns `parsing_status` (`PENDING`, `PROCESSING`, `EXTRACTED`, `FAILED`), `parsing_error`, and latest `resume_extraction` summary.
+  - `GET /api/v1/profile/extracted` -> returns latest `resume_extraction` + pending `candidate_skills`, `candidate_projects`, `candidate_education`, `candidate_experience` (`verification_status == PENDING_CONFIRMATION`).
+  - `POST /api/v1/profile/confirm` -> confirms/edits/rejects extracted skills, projects, education, experience, and marks profile confirmed.
+  - `GET /api/v1/profile/skills` / `POST /api/v1/profile/skills` / `PUT /api/v1/profile/skills/{id}` / `DELETE /api/v1/profile/skills/{id}` -> manage structured `CandidateSkill` records with evidence & proficiency.

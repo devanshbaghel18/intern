@@ -1,13 +1,17 @@
 # InternPilot — System Architecture Overview
 
 ## 1. System Purpose
-InternPilot is a personal AI-powered internship discovery, eligibility evaluation, application preparation, and policy-controlled browser execution platform designed specifically for a second-year engineering undergraduate (modifiable candidate profile).
+InternPilot is a **multi-user SaaS AI-powered internship discovery, eligibility evaluation, resume extraction, application preparation, and policy-controlled browser execution platform**.
 
-Correctness, auditability, and safety take precedence over application volume:
+Every independent user registers an account, receives an isolated personal tenant workspace, uploads their resume (PDF/DOCX), reviews and confirms AI-extracted qualifications, configures personal preferences, and receives personalized job evaluations and application materials against a shared global job database.
+
+Correctness, tenant isolation, privacy, and safety take precedence over application volume:
+- Every tenant-owned record is strictly isolated by `tenant_id` (enforced in backend queries and PostgreSQL RLS).
+- Unconfirmed AI-extracted facts (`PENDING_CONFIRMATION`) are never treated as verified candidate facts.
 - Unknown eligibility conditions never silently pass.
 - Candidate qualifications, metrics, and work history are never fabricated.
 - LLMs can extract, score, and draft materials, **never** authorize application submission.
-- Browser automation stops on CAPTCHA, MFA, unknown required fields, unexpected redirects, or missing submission authorization.
+- Browser automation runs in isolated per-user contexts and stops on CAPTCHA, MFA, unknown required fields, unexpected redirects, or missing submission authorization.
 
 ## 2. High-Level Topology
 

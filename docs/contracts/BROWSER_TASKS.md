@@ -89,3 +89,11 @@ Health endpoint: `GET /healthz`.
   "duration_ms": 2340
 }
 ```
+
+
+---
+
+## Multi-Tenant Context Isolation (Milestone 4)
+Every `BrowserTaskPayload` MUST include `tenant_id` and `candidate_id`.
+- `browser-worker` MUST create a fresh, isolated Playwright `BrowserContext` per task execution (`tenant_id` + `task_id`) and MUST NEVER reuse cookies, storage state, or credentials across tenants.
+- `resume_ref` MUST resolve strictly within the tenant's private resume storage / signed access token.

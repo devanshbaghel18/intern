@@ -82,3 +82,29 @@ Idempotency: `UNIQUE(job_id, candidate_id)` prevents duplicate application creat
   "message": "string"
 }
 ```
+
+
+---
+
+## Multi-Tenant Task Payloads (Milestone 1+)
+All tenant-scoped background jobs MUST include `tenant_id` and `candidate_id` (and enforce tenant isolation in the worker handler).
+
+### `resume:extract`
+```json
+{
+  "tenant_id": "uuid",
+  "candidate_id": "uuid",
+  "resume_document_id": "uuid"
+}
+```
+Idempotency: `resume_extract:<resume_document_id>`. Extracts text from PDF/DOCX in `ObjectStorage`, runs prompt-injection-hardened structured extraction, and writes `PENDING_CONFIRMATION` records.
+
+### `job:assess` (Updated)
+```json
+{
+  "tenant_id": "uuid",
+  "job_id": "uuid",
+  "candidate_id": "uuid",
+  "force": false
+}
+```
