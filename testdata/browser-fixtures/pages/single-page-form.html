@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Apply — Backend Engineering Intern | AcmeCloud</title>
+</head>
+<body>
+  <main id="application-container" data-ats="greenhouse-fixture">
+    <header>
+      <h1>Backend Engineering Intern</h1>
+      <p class="company-name">AcmeCloud</p>
+      <p class="location">Bengaluru, India (Hybrid)</p>
+    </header>
+    <form id="application_form" action="/submit?fixture=single-page" method="POST" enctype="multipart/form-data">
+      <div>
+        <label for="full_name">Full Name *</label>
+        <input id="full_name" name="full_name" type="text" required aria-required="true" />
+      </div>
+      <div>
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" required aria-required="true" />
+      </div>
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" />
+      </div>
+      <div>
+        <label for="university">University *</label>
+        <input id="university" name="university" type="text" required aria-required="true" />
+      </div>
+      <div>
+        <label for="degree">Degree *</label>
+        <input id="degree" name="degree" type="text" required aria-required="true" />
+      </div>
+      <div>
+        <label for="major">Major</label>
+        <input id="major" name="major" type="text" />
+      </div>
+      <div>
+        <label for="graduation_year">Expected Graduation Year *</label>
+        <input id="graduation_year" name="graduation_year" type="text" required aria-required="true" />
+      </div>
+      <div>
+        <label for="linkedin_url">LinkedIn Profile</label>
+        <input id="linkedin_url" name="linkedin_url" type="url" />
+      </div>
+      <div>
+        <label for="github_url">GitHub URL</label>
+        <input id="github_url" name="github_url" type="url" />
+      </div>
+      <div>
+        <label for="portfolio_url">Portfolio / Website</label>
+        <input id="portfolio_url" name="portfolio_url" type="url" />
+      </div>
+      <div>
+        <label for="why_company">Why do you want to join?</label>
+        <textarea id="why_company" name="why_company" rows="4"></textarea>
+      </div>
+      <div>
+        <label for="resume">Resume / CV (PDF) *</label>
+        <input id="resume" name="resume" type="file" accept=".pdf,application/pdf" required aria-required="true" />
+      </div>
+      <button id="submit_app" type="submit">Submit Application</button>
+    </form>
+  </main>
+</body>
+</html>

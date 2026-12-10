@@ -1,0 +1,132 @@
+{
+  "jobs": [
+    {
+      "id": 4012001,
+      "internal_job_id": 900101,
+      "requisition_id": "REQ-2026-IND-01",
+      "title": "Backend Engineering Intern (Summer 2027 - 2029 Batch)",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "location": {
+        "name": "Bengaluru, India (Hybrid)"
+      },
+      "absolute_url": "https://boards.greenhouse.io/acmecloud/jobs/4012001",
+      "departments": [
+        {
+          "id": 101,
+          "name": "Platform Engineering"
+        }
+      ],
+      "offices": [
+        {
+          "id": 201,
+          "name": "Bengaluru",
+          "location": "Bengaluru, Karnataka, India"
+        }
+      ],
+      "metadata": [
+        {
+          "id": 1,
+          "name": "Employment Type",
+          "value": "Internship",
+          "value_type": "single_select"
+        },
+        {
+          "id": 2,
+          "name": "Stipend",
+          "value": "INR 50,000 / month",
+          "value_type": "short_text"
+        }
+      ],
+      "content": "&lt;p&gt;Join AcmeCloud Platform Engineering as a &lt;strong&gt;Backend Engineering Intern&lt;/strong&gt; in Bengaluru (Hybrid, 3 days onsite).&lt;/p&gt;&lt;h3&gt;Eligibility&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Currently pursuing a B.Tech / B.E. in Computer Science or related field.&lt;/li&gt;&lt;li&gt;Open to 2nd year (Class of 2029) and 3rd year (Class of 2028) undergraduates.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Requirements&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Strong foundation in Go or Python and relational databases (PostgreSQL).&lt;/li&gt;&lt;li&gt;Familiarity with REST APIs, Docker, and Git.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Compensation&lt;/h3&gt;&lt;p&gt;Stipend: INR 50,000 per month.&lt;/p&gt;"
+    },
+    {
+      "id": 4012002,
+      "internal_job_id": 900102,
+      "requisition_id": "REQ-2026-IND-02",
+      "title": "Software Engineering Intern - Pre-Final Year Only (2028 Batch)",
+      "updated_at": "2026-12-02T09:30:00Z",
+      "location": {
+        "name": "Remote - India"
+      },
+      "absolute_url": "https://boards.greenhouse.io/acmecloud/jobs/4012002",
+      "departments": [
+        {
+          "id": 102,
+          "name": "Core Infrastructure"
+        }
+      ],
+      "offices": [
+        {
+          "id": 202,
+          "name": "Remote India",
+          "location": "India"
+        }
+      ],
+      "metadata": [
+        {
+          "id": 1,
+          "name": "Employment Type",
+          "value": "Internship",
+          "value_type": "single_select"
+        }
+      ],
+      "content": "&lt;p&gt;Remote India Software Engineering Internship.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Strict Eligibility:&lt;/strong&gt; Open strictly to 3rd-year undergraduate students graduating in 2028 only. Second-year students are not eligible for this cohort.&lt;/p&gt;&lt;p&gt;Stack: Go, Kubernetes, PostgreSQL, Redis. Stipend: INR 60,000/month.&lt;/p&gt;"
+    },
+    {
+      "id": 4012003,
+      "internal_job_id": 900103,
+      "requisition_id": "REQ-2026-IND-03",
+      "title": "Software Development Engineer I (Backend)",
+      "updated_at": "2026-12-03T12:15:00Z",
+      "location": {
+        "name": "Bengaluru, India"
+      },
+      "absolute_url": "https://boards.greenhouse.io/acmecloud/jobs/4012003",
+      "departments": [
+        {
+          "id": 101,
+          "name": "Platform Engineering"
+        }
+      ],
+      "offices": [
+        {
+          "id": 201,
+          "name": "Bengaluru",
+          "location": "Bengaluru, Karnataka, India"
+        }
+      ],
+      "metadata": [
+        {
+          "id": 1,
+          "name": "Employment Type",
+          "value": "Full-time",
+          "value_type": "single_select"
+        }
+      ],
+      "content": "&lt;p&gt;Full-time Software Development Engineer I role requiring a completed Bachelor's degree and 2+ years of industry experience in Go and distributed systems.&lt;/p&gt;"
+    },
+    {
+      "id": 4012004,
+      "internal_job_id": 900104,
+      "requisition_id": "REQ-2026-GLB-04",
+      "title": "Developer Tools Intern (Open Source)",
+      "updated_at": "2026-12-04T15:00:00Z",
+      "location": {
+        "name": "Remote (Global)"
+      },
+      "absolute_url": "https://boards.greenhouse.io/acmecloud/jobs/4012004",
+      "departments": [
+        {
+          "id": 103,
+          "name": "Developer Experience"
+        }
+      ],
+      "offices": [],
+      "metadata": [],
+      "content": "&lt;p&gt;Work remotely from anywhere on CLI tooling in Go and TypeScript.&lt;/p&gt;&lt;p&gt;Open to current undergraduate students across all years (2027-2030 graduates).&lt;/p&gt;&lt;p&gt;Compensation: USD 1,500 per month.&lt;/p&gt;"
+    }
+  ],
+  "meta": {
+    "total": 4
+  }
+}

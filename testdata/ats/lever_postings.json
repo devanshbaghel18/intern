@@ -1,0 +1,84 @@
+[
+  {
+    "id": "b7c21e01-7f4d-4d8a-9c12-000000000001",
+    "text": "Cloud & DevOps Engineering Intern",
+    "categories": {
+      "commitment": "Intern",
+      "department": "Infrastructure",
+      "location": "Remote - India",
+      "team": "Site Reliability"
+    },
+    "tags": ["internship", "devops", "2029-eligible"],
+    "createdAt": 1796112000000,
+    "workplaceType": "remote",
+    "country": "IN",
+    "description": "<p>Build CI/CD automation, Docker images, and observability dashboards for NimbusPay.</p>",
+    "descriptionPlain": "Build CI/CD automation, Docker images, and observability dashboards for NimbusPay.",
+    "lists": [
+      {
+        "text": "Qualifications",
+        "content": "<li>Pursuing B.Tech/B.E. in CSE or IT; 2nd year (2029) and 3rd year (2028) students welcome.</li><li>Hands-on experience with Linux, Docker, Git, and Go or Python scripting.</li>"
+      },
+      {
+        "text": "Compensation",
+        "content": "<li>Monthly stipend of INR 35,000.</li>"
+      }
+    ],
+    "additional": "<p>Apply via the official Lever form. No third-party agencies.</p>",
+    "additionalPlain": "Apply via the official Lever form. No third-party agencies.",
+    "hostedUrl": "https://jobs.lever.co/nimbuspay/b7c21e01-7f4d-4d8a-9c12-000000000001",
+    "applyUrl": "https://jobs.lever.co/nimbuspay/b7c21e01-7f4d-4d8a-9c12-000000000001/apply"
+  },
+  {
+    "id": "b7c21e01-7f4d-4d8a-9c12-000000000002",
+    "text": "Applied ML Research Intern (Graduate Students Only)",
+    "categories": {
+      "commitment": "Intern",
+      "department": "AI Research",
+      "location": "Bengaluru, India",
+      "team": "Foundation Models"
+    },
+    "tags": ["internship", "graduate-only"],
+    "createdAt": 1796198400000,
+    "workplaceType": "on-site",
+    "country": "IN",
+    "description": "<p>Conduct applied research on retrieval-augmented generation and LLM evaluation.</p>",
+    "descriptionPlain": "Conduct applied research on retrieval-augmented generation and LLM evaluation.",
+    "lists": [
+      {
+        "text": "Requirements",
+        "content": "<li>Enrolled in a Master's (M.Tech/MS) or PhD program in Computer Science. Undergraduate applicants will not be considered.</li><li>Experience with PyTorch and distributed training.</li>"
+      }
+    ],
+    "additional": "<p>Stipend: INR 75,000/month.</p>",
+    "additionalPlain": "Stipend: INR 75,000/month.",
+    "hostedUrl": "https://jobs.lever.co/nimbuspay/b7c21e01-7f4d-4d8a-9c12-000000000002",
+    "applyUrl": "https://jobs.lever.co/nimbuspay/b7c21e01-7f4d-4d8a-9c12-000000000002/apply"
+  },
+  {
+    "id": "b7c21e01-7f4d-4d8a-9c12-000000000003",
+    "text": "Full-Stack Product Intern (React & TypeScript)",
+    "categories": {
+      "commitment": "Intern",
+      "department": "Product Engineering",
+      "location": "Hyderabad, India",
+      "team": "Merchant Dashboard"
+    },
+    "tags": ["internship", "frontend", "hybrid"],
+    "createdAt": 1796284800000,
+    "workplaceType": "hybrid",
+    "country": "IN",
+    "description": "<p>Build merchant analytics UI in React, TypeScript, and Tailwind CSS.</p>",
+    "descriptionPlain": "Build merchant analytics UI in React, TypeScript, and Tailwind CSS.",
+    "lists": [
+      {
+        "text": "Requirements",
+        "content": "<li>Undergraduate CS students (2028 or 2029 graduation).</li><li>Projects built with React and TypeScript.</li>"
+      }
+    ],
+    "additional": "<p>Stipend competitive, discussed during interview.</p>",
+    "additionalPlain": "Stipend competitive, discussed during interview.",
+    "hostedUrl": "https://jobs.lever.co/nimbuspay/b7c21e01-7f4d-4d8a-9c12-000000000003",
+    "applyUrl": "https://jobs.lever.co/nimbuspay/b7c21e01-7f4d-4d8a-9c12-000000000003/apply"
+  }
+]

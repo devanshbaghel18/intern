@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Unknown, Legal &amp; Sensitive Required Fields Fixture</title>
+</head>
+<body>
+  <main>
+    <h1>Application Requiring Human Intervention</h1>
+    <form id="unknown_fields_form" action="/submit?fixture=unknown-required" method="POST">
+      <div>
+        <label for="full_name">Full Name *</label>
+        <input id="full_name" name="full_name" type="text" required />
+      </div>
+      <div>
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" required />
+      </div>
+      <div>
+        <label for="work_auth">Are you legally authorized to work without visa sponsorship? *</label>
+        <select id="work_auth" name="work_auth" required aria-required="true">
+          <option value="">-- Select --</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+      <div>
+        <label for="gov_id_last4">Government ID / National ID Last 4 Digits *</label>
+        <input id="gov_id_last4" name="gov_id_last4" type="text" required aria-required="true" />
+      </div>
+      <div>
+        <label>
+          <input id="legal_attestation" name="legal_attestation" type="checkbox" required aria-required="true" />
+          I certify under penalty of perjury that all statements are true and I agree to binding arbitration. *
+        </label>
+      </div>
+      <button type="submit" id="submit_unknown">Submit Application</button>
+    </form>
+  </main>
+</body>
+</html>
