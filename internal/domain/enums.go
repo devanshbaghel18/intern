@@ -15,10 +15,10 @@ const (
 type CompanyTier string
 
 const (
-	CompanyTierEstablishedTech  CompanyTier = "established_tech"
-	CompanyTierMidSized         CompanyTier = "mid_sized"
-	CompanyTierCredibleStartup  CompanyTier = "credible_startup"
-	CompanyTierOther            CompanyTier = "other"
+	CompanyTierEstablishedTech CompanyTier = "established_tech"
+	CompanyTierMidSized        CompanyTier = "mid_sized"
+	CompanyTierCredibleStartup CompanyTier = "credible_startup"
+	CompanyTierOther           CompanyTier = "other"
 )
 
 // WorkMode represents job work arrangement.
@@ -144,10 +144,10 @@ const (
 type ResumeSpecialization string
 
 const (
-	ResumeSoftwareEng  ResumeSpecialization = "software_engineering"
-	ResumeBackendEng   ResumeSpecialization = "backend_engineering"
-	ResumeDevOpsSRE    ResumeSpecialization = "devops_sre_infra"
-	ResumeGeneral      ResumeSpecialization = "general"
+	ResumeSoftwareEng ResumeSpecialization = "software_engineering"
+	ResumeBackendEng  ResumeSpecialization = "backend_engineering"
+	ResumeDevOpsSRE   ResumeSpecialization = "devops_sre_infra"
+	ResumeGeneral     ResumeSpecialization = "general"
 )
 
 // QuestionClassification governs whether an answer can proceed automatically.
