@@ -158,7 +158,7 @@ services:
     restart: unless-stopped
     user: "10001:10001"
     read_only: true
-    shm_size: "512mb"
+    shm_size: "2gb"
     cap_drop:
       - ALL
     security_opt:

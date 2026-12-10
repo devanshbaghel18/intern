@@ -31,6 +31,9 @@ COPY --from=builder --chown=10001:10001 /app/package*.json ./
 COPY --from=builder --chown=10001:10001 /app/node_modules ./node_modules
 COPY --from=builder --chown=10001:10001 /app/dist ./dist
 
+RUN ./node_modules/.bin/playwright install --with-deps chromium \
+    && chmod -R a+rX /ms-playwright
+
 EXPOSE 9090
 
 USER 10001:10001
