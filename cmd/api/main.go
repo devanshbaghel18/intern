@@ -16,12 +16,24 @@ import (
 	"github.com/devansh/internpilot/internal/domain"
 	"github.com/devansh/internpilot/internal/httpapi"
 	"github.com/devansh/internpilot/internal/platform"
+	"github.com/devansh/internpilot/internal/store"
 	"github.com/devansh/internpilot/internal/tasks"
 )
 
 // StoreOpener opens a domain.Store from DATABASE_URL and returns an optional cleanup function.
-// Set via integration wiring when internal/store is linked.
-var StoreOpener func(ctx context.Context, databaseURL string) (domain.Store, func(), error)
+var StoreOpener = openPGStore
+
+func openPGStore(ctx context.Context, databaseURL string) (domain.Store, func(), error) {
+	pgStore, err := store.NewPGStore(ctx, databaseURL)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := pgStore.MigrateUp(ctx); err != nil {
+		pgStore.Close()
+		return nil, nil, fmt.Errorf("run database migrations: %w", err)
+	}
+	return pgStore, pgStore.Close, nil
+}
 
 func main() {
 	cfg, err := config.Load()

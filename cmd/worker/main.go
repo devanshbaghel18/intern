@@ -10,14 +10,41 @@ import (
 
 	"github.com/devansh/internpilot/internal/application"
 	"github.com/devansh/internpilot/internal/config"
+	"github.com/devansh/internpilot/internal/discovery"
+	"github.com/devansh/internpilot/internal/discovery/adapters"
 	"github.com/devansh/internpilot/internal/domain"
+	"github.com/devansh/internpilot/internal/evaluation"
 	"github.com/devansh/internpilot/internal/platform"
+	"github.com/devansh/internpilot/internal/preparation"
+	"github.com/devansh/internpilot/internal/store"
 	"github.com/devansh/internpilot/internal/tasks"
+	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 )
 
+type assessmentRunnerAdapter struct {
+	svc *evaluation.Service
+}
+
+func (a assessmentRunnerAdapter) AssessJob(ctx context.Context, jobID, candidateID uuid.UUID, force bool) error {
+	_, err := a.svc.AssessJob(ctx, jobID, candidateID, force)
+	return err
+}
+
 // StoreOpener opens a domain.Store from DATABASE_URL and returns an optional cleanup function.
-var StoreOpener func(ctx context.Context, databaseURL string) (domain.Store, func(), error)
+var StoreOpener = openPGStore
+
+func openPGStore(ctx context.Context, databaseURL string) (domain.Store, func(), error) {
+	pgStore, err := store.NewPGStore(ctx, databaseURL)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := pgStore.MigrateUp(ctx); err != nil {
+		pgStore.Close()
+		return nil, nil, fmt.Errorf("run database migrations: %w", err)
+	}
+	return pgStore, pgStore.Close, nil
+}
 
 func main() {
 	cfg, err := config.Load()
@@ -49,7 +76,13 @@ func main() {
 
 	browserClient := platform.NewBrowserHTTPClient(cfg)
 
-	if err := RunWorker(ctx, cfg, logger, store, enqueuer, browserClient); err != nil {
+	llmClient, err := platform.NewLLMClient(cfg)
+	if err != nil {
+		logger.Error("failed to initialize llm client", "error", err)
+		os.Exit(1)
+	}
+
+	if err := RunWorker(ctx, cfg, logger, store, enqueuer, browserClient, llmClient); err != nil {
 		logger.Error("worker exited with error", "error", err)
 		os.Exit(1)
 	}
@@ -64,14 +97,22 @@ func RunWorker(
 	store domain.Store,
 	enqueuer domain.TaskEnqueuer,
 	browserExecutor domain.BrowserExecutor,
+	llmClient domain.LLMClient,
 ) error {
 	appSvc := application.NewService(store, enqueuer)
+	registry := adapters.NewDefaultRegistry(adapters.NewHTTPClient(cfg.RequestTimeout))
+	discoverySvc := discovery.NewService(store, registry, enqueuer, logger)
+	evalSvc := evaluation.NewService(store, llmClient)
+	prepSvc := preparation.NewService(store, llmClient)
 	mux := tasks.NewWorkerMux(tasks.WorkerDeps{
 		Logger:          logger,
 		Store:           store,
 		Enqueuer:        enqueuer,
 		AppService:      appSvc,
 		BrowserExecutor: browserExecutor,
+		Discovery:       discoverySvc,
+		Assessment:      assessmentRunnerAdapter{svc: evalSvc},
+		Preparation:     prepSvc,
 	})
 
 	srv := asynq.NewServer(
