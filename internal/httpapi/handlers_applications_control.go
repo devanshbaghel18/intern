@@ -264,14 +264,17 @@ func (h *apiHandler) handleListApplicationEvents(w http.ResponseWriter, r *http.
 
 func (h *apiHandler) handleControlDiscoveryScan(w http.ResponseWriter, r *http.Request) {
 	if h.enqueuer == nil {
+		h.metrics.RecordDiscoveryScan("all", "error")
 		writeError(w, r, http.StatusServiceUnavailable, "TASK_QUEUE_UNAVAILABLE", "task queue is not configured", nil)
 		return
 	}
 	reqID := RequestIDFromContext(r.Context())
 	if err := h.enqueuer.EnqueueScanAll(r.Context(), "user", reqID); err != nil {
+		h.metrics.RecordDiscoveryScan("all", "error")
 		writeDomainError(w, r, err)
 		return
 	}
+	h.metrics.RecordDiscoveryScan("all", "queued")
 	writeJSON(w, http.StatusAccepted, map[string]any{"status": "queued", "request_id": reqID})
 }
 

@@ -16,6 +16,7 @@ import (
 	"github.com/devansh/internpilot/internal/evaluation"
 	"github.com/devansh/internpilot/internal/platform"
 	"github.com/devansh/internpilot/internal/preparation"
+	"github.com/devansh/internpilot/internal/storage"
 	"github.com/devansh/internpilot/internal/store"
 	"github.com/devansh/internpilot/internal/tasks"
 	"github.com/google/uuid"
@@ -104,6 +105,10 @@ func RunWorker(
 	discoverySvc := discovery.NewService(store, registry, enqueuer, logger)
 	evalSvc := evaluation.NewService(store, llmClient)
 	prepSvc := preparation.NewService(store, llmClient)
+	objStore, err := storage.NewObjectStorage(cfg)
+	if err != nil {
+		return fmt.Errorf("init object storage: %w", err)
+	}
 	mux := tasks.NewWorkerMux(tasks.WorkerDeps{
 		Logger:          logger,
 		Store:           store,
@@ -113,6 +118,8 @@ func RunWorker(
 		Discovery:       discoverySvc,
 		Assessment:      assessmentRunnerAdapter{svc: evalSvc},
 		Preparation:     prepSvc,
+		ObjectStorage:   objStore,
+		LLMClient:       llmClient,
 	})
 
 	srv := asynq.NewServer(

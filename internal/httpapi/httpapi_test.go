@@ -21,6 +21,7 @@ import (
 	"github.com/devansh/internpilot/internal/config"
 	"github.com/devansh/internpilot/internal/domain"
 	"github.com/devansh/internpilot/internal/platform"
+	"github.com/devansh/internpilot/internal/storage"
 	"github.com/google/uuid"
 )
 
@@ -30,8 +31,20 @@ type memStore struct {
 	users        map[uuid.UUID]*domain.User
 	usersByEmail map[string]*domain.User
 	sessions     map[string]*domain.AuthSession
+	tenants      map[uuid.UUID]*domain.Tenant
+	memberships  map[uuid.UUID]*domain.TenantMembership
+	verifyTokens map[string]*domain.VerificationToken
+	resetTokens  map[string]*domain.VerificationToken
+	profiles     map[uuid.UUID]*domain.CandidateProfile
+	prefsByCand  map[uuid.UUID]*domain.Preferences
 	profile      *domain.CandidateProfile
 	prefs        *domain.Preferences
+	resumeDocs   map[uuid.UUID]*domain.ResumeDocument
+	extractions  map[uuid.UUID]*domain.ResumeExtraction
+	skills       map[uuid.UUID]*domain.CandidateSkill
+	projects     map[uuid.UUID]*domain.CandidateProject
+	educations   map[uuid.UUID]*domain.CandidateEducation
+	experiences  map[uuid.UUID]*domain.CandidateExperience
 	facts        map[uuid.UUID]*domain.CandidateFact
 	resumes      map[uuid.UUID]*domain.ResumeVersion
 	companies    map[uuid.UUID]*domain.Company
@@ -51,6 +64,18 @@ func newMemStore() *memStore {
 		users:        make(map[uuid.UUID]*domain.User),
 		usersByEmail: make(map[string]*domain.User),
 		sessions:     make(map[string]*domain.AuthSession),
+		tenants:      make(map[uuid.UUID]*domain.Tenant),
+		memberships:  make(map[uuid.UUID]*domain.TenantMembership),
+		verifyTokens: make(map[string]*domain.VerificationToken),
+		resetTokens:  make(map[string]*domain.VerificationToken),
+		profiles:     make(map[uuid.UUID]*domain.CandidateProfile),
+		prefsByCand:  make(map[uuid.UUID]*domain.Preferences),
+		resumeDocs:   make(map[uuid.UUID]*domain.ResumeDocument),
+		extractions:  make(map[uuid.UUID]*domain.ResumeExtraction),
+		skills:       make(map[uuid.UUID]*domain.CandidateSkill),
+		projects:     make(map[uuid.UUID]*domain.CandidateProject),
+		educations:   make(map[uuid.UUID]*domain.CandidateEducation),
+		experiences:  make(map[uuid.UUID]*domain.CandidateExperience),
 		facts:        make(map[uuid.UUID]*domain.CandidateFact),
 		resumes:      make(map[uuid.UUID]*domain.ResumeVersion),
 		companies:    make(map[uuid.UUID]*domain.Company),
@@ -67,6 +92,8 @@ func newMemStore() *memStore {
 func (m *memStore) WithTx(_ context.Context, fn func(domain.Store) error) error { return fn(m) }
 func (m *memStore) Ping(context.Context) error                                  { return m.pingErr }
 func (m *memStore) Auth() domain.AuthStore                                      { return m }
+func (m *memStore) Tenants() domain.TenantStore                                 { return m }
+func (m *memStore) Onboarding() domain.OnboardingStore                          { return m }
 func (m *memStore) Candidates() domain.CandidateStore                           { return m }
 func (m *memStore) Resumes() domain.ResumeStore                                 { return m }
 func (m *memStore) Companies() domain.CompanyStore                              { return m }
@@ -133,25 +160,47 @@ func (m *memStore) RevokeSession(_ context.Context, h string) error {
 	return nil
 }
 
-func (m *memStore) GetPrimaryProfile(context.Context) (*domain.CandidateProfile, error) {
+func (m *memStore) GetPrimaryProfile(ctx context.Context) (*domain.CandidateProfile, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if tid, ok := domain.TenantFromContext(ctx); ok {
+		if p, exists := m.profiles[tid]; exists {
+			cp := *p
+			return &cp, nil
+		}
+		return nil, domain.ErrNotFound
+	}
 	if m.profile == nil {
 		return nil, domain.ErrNotFound
 	}
 	cp := *m.profile
 	return &cp, nil
 }
-func (m *memStore) UpsertProfile(_ context.Context, p *domain.CandidateProfile) error {
+func (m *memStore) UpsertProfile(ctx context.Context, p *domain.CandidateProfile) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if p.ID == uuid.Nil {
+		p.ID = uuid.New()
+	}
+	if p.TenantID == uuid.Nil {
+		if tid, ok := domain.TenantFromContext(ctx); ok {
+			p.TenantID = tid
+		}
+	}
 	cp := *p
+	if cp.TenantID != uuid.Nil {
+		m.profiles[cp.TenantID] = &cp
+	}
 	m.profile = &cp
 	return nil
 }
-func (m *memStore) GetPreferences(context.Context, uuid.UUID) (*domain.Preferences, error) {
+func (m *memStore) GetPreferences(_ context.Context, candID uuid.UUID) (*domain.Preferences, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if p, ok := m.prefsByCand[candID]; ok {
+		cp := *p
+		return &cp, nil
+	}
 	if m.prefs == nil {
 		return nil, domain.ErrNotFound
 	}
@@ -161,7 +210,11 @@ func (m *memStore) GetPreferences(context.Context, uuid.UUID) (*domain.Preferenc
 func (m *memStore) UpsertPreferences(_ context.Context, p *domain.Preferences) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if p.ID == uuid.Nil {
+		p.ID = uuid.New()
+	}
 	cp := *p
+	m.prefsByCand[cp.CandidateID] = &cp
 	m.prefs = &cp
 	return nil
 }
@@ -538,6 +591,9 @@ func (s *stubEnqueuer) EnqueueBrowserExecution(_ context.Context, taskID, _ uuid
 func (s *stubEnqueuer) EnqueueApplicationVerify(context.Context, uuid.UUID, uuid.UUID) error {
 	return nil
 }
+func (s *stubEnqueuer) EnqueueResumeExtract(context.Context, uuid.UUID, uuid.UUID, uuid.UUID) error {
+	return nil
+}
 
 type stubBrowser struct{}
 
@@ -567,6 +623,10 @@ func setupTestServer(t *testing.T) (http.Handler, *memStore, *stubEnqueuer, stri
 	}
 	appSvc := application.NewService(st, enq)
 	logger := platform.NewLoggerWithWriter(io.Discard, "info", "test")
+	objStore, err := storage.NewLocalObjectStorage(resumeDir, "test-secret")
+	if err != nil {
+		t.Fatalf("local object storage: %v", err)
+	}
 
 	router := NewRouter(RouterDeps{
 		Config:          cfg,
@@ -576,6 +636,7 @@ func setupTestServer(t *testing.T) (http.Handler, *memStore, *stubEnqueuer, stri
 		AppService:      appSvc,
 		Enqueuer:        enq,
 		BrowserExecutor: stubBrowser{},
+		ObjectStorage:   objStore,
 		RedisPing:       func(context.Context) error { return nil },
 		LoginLimiter:    auth.NewRateLimiter(60, 20),
 		APILimiter:      auth.NewRateLimiter(600, 100),

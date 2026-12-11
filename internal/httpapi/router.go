@@ -23,6 +23,7 @@ type RouterDeps struct {
 	AppService      *application.Service
 	Enqueuer        domain.TaskEnqueuer
 	BrowserExecutor domain.BrowserExecutor
+	ObjectStorage   domain.ObjectStorage
 	RedisPing       func(ctx context.Context) error
 	LoginLimiter    *auth.RateLimiter
 	APILimiter      *auth.RateLimiter
@@ -36,7 +37,9 @@ type apiHandler struct {
 	appSvc          *application.Service
 	enqueuer        domain.TaskEnqueuer
 	browserExecutor domain.BrowserExecutor
+	objectStorage   domain.ObjectStorage
 	redisPing       func(ctx context.Context) error
+	metrics         *Metrics
 }
 
 // NewRouter constructs the Chi v5 HTTP router implementing docs/contracts/API.md.
@@ -54,6 +57,8 @@ func NewRouter(deps RouterDeps) http.Handler {
 		apiLimiter = auth.NewRateLimiter(deps.Config.APIRatePerMin, 40)
 	}
 
+	metrics := NewMetrics()
+
 	h := &apiHandler{
 		cfg:             deps.Config,
 		logger:          deps.Logger,
@@ -62,23 +67,31 @@ func NewRouter(deps RouterDeps) http.Handler {
 		appSvc:          deps.AppService,
 		enqueuer:        deps.Enqueuer,
 		browserExecutor: deps.BrowserExecutor,
+		objectStorage:   deps.ObjectStorage,
 		redisPing:       deps.RedisPing,
+		metrics:         metrics,
 	}
 
 	r := chi.NewRouter()
 	r.Use(RequestIDMiddleware)
+	r.Use(metrics.Middleware)
 	r.Use(CORSMiddleware(deps.Config.CORSOrigins))
 	r.Use(jsonRecoverer)
 	r.Use(AccessLogMiddleware(deps.Logger))
 	r.Use(middleware.Timeout(timeout))
 
-	// Public health and readiness endpoints
+	// Public health, readiness, and metrics endpoints
 	r.Get("/healthz", h.handleHealthz)
 	r.Get("/readyz", h.handleReadyz)
+	r.Get("/metrics", metrics.Handler)
 
 	r.Route("/api/v1", func(r chi.Router) {
-		// Public login route with strict per-IP rate limiting
+		// Public auth routes with strict per-IP rate limiting
 		r.With(loginLimiter.Middleware(auth.ClientIP, rateLimitedHandler)).Post("/auth/login", h.handleLogin)
+		r.With(loginLimiter.Middleware(auth.ClientIP, rateLimitedHandler)).Post("/auth/register", h.handleRegister)
+		r.With(loginLimiter.Middleware(auth.ClientIP, rateLimitedHandler)).Post("/auth/verify-email", h.handleVerifyEmail)
+		r.With(loginLimiter.Middleware(auth.ClientIP, rateLimitedHandler)).Post("/auth/forgot-password", h.handleForgotPassword)
+		r.With(loginLimiter.Middleware(auth.ClientIP, rateLimitedHandler)).Post("/auth/reset-password", h.handleResetPassword)
 
 		// All remaining /api/v1/* endpoints require authentication
 		r.Group(func(r chi.Router) {
@@ -88,10 +101,22 @@ func NewRouter(deps RouterDeps) http.Handler {
 			r.Post("/auth/logout", h.handleLogout)
 			r.Get("/auth/me", h.handleMe)
 
+			// Account & GDPR/Privacy controls
+			r.Get("/account", h.handleGetAccount)
+			r.Put("/account", h.handleUpdateAccount)
+			r.Get("/account/export", h.handleExportAccount)
+			r.Delete("/account", h.handleDeleteAccount)
+
 			// Candidate profile, preferences & facts
 			r.Get("/profile", h.handleGetProfile)
 			r.Put("/profile", h.handlePutProfile)
 			r.Post("/profile/seed-default", h.handleSeedDefaultProfile)
+			r.Get("/profile/extracted", h.handleGetExtractedProfile)
+			r.Post("/profile/confirm", h.handleConfirmProfile)
+			r.Get("/profile/skills", h.handleListSkills)
+			r.Post("/profile/skills", h.handleCreateSkill)
+			r.Put("/profile/skills/{id}", h.handleUpdateSkill)
+			r.Delete("/profile/skills/{id}", h.handleDeleteSkill)
 			r.Get("/preferences", h.handleGetPreferences)
 			r.Put("/preferences", h.handlePutPreferences)
 			r.Post("/profile/facts", h.handleCreateFact)
@@ -102,7 +127,9 @@ func NewRouter(deps RouterDeps) http.Handler {
 			// Resumes
 			r.Get("/resumes", h.handleListResumes)
 			r.Post("/resumes", h.handleUploadResume)
+			r.Post("/resumes/upload", h.handleUploadResumeDocument)
 			r.Get("/resumes/{id}", h.handleGetResume)
+			r.Get("/resumes/{id}/status", h.handleGetResumeStatus)
 			r.Put("/resumes/{id}", h.handleUpdateResume)
 			r.Delete("/resumes/{id}", h.handleDeleteResume)
 			r.Get("/resumes/{id}/download", h.handleDownloadResume)

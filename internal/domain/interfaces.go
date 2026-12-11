@@ -3,6 +3,7 @@ package domain
 import (
 	"context"
 	"encoding/json"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -13,6 +14,8 @@ type Store interface {
 	Ping(ctx context.Context) error
 
 	Auth() AuthStore
+	Tenants() TenantStore
+	Onboarding() OnboardingStore
 	Candidates() CandidateStore
 	Resumes() ResumeStore
 	Companies() CompanyStore
@@ -27,9 +30,62 @@ type AuthStore interface {
 	GetUserByEmail(ctx context.Context, email string) (*User, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (*User, error)
 	CreateUser(ctx context.Context, user *User) error
+	UpdateUser(ctx context.Context, user *User) error
+	SoftDeleteUser(ctx context.Context, id uuid.UUID) error
 	CreateSession(ctx context.Context, sess *AuthSession) error
 	GetSessionByTokenHash(ctx context.Context, tokenHash string) (*AuthSession, error)
 	RevokeSession(ctx context.Context, tokenHash string) error
+	RevokeAllUserSessions(ctx context.Context, userID uuid.UUID) error
+}
+
+type TenantStore interface {
+	CreateTenant(ctx context.Context, tenant *Tenant) error
+	GetTenant(ctx context.Context, tenantID uuid.UUID) (*Tenant, error)
+	CreateMembership(ctx context.Context, membership *TenantMembership) error
+	GetUserPrimaryTenant(ctx context.Context, userID uuid.UUID) (*Tenant, *TenantMembership, error)
+	CreateEmailVerificationToken(ctx context.Context, tok *VerificationToken) error
+	ConsumeEmailVerificationToken(ctx context.Context, tokenHash string) (*User, error)
+	CreatePasswordResetToken(ctx context.Context, tok *VerificationToken) error
+	ConsumePasswordResetToken(ctx context.Context, tokenHash string, newPasswordHash string) (*User, error)
+	ExportTenantData(ctx context.Context, tenantID, userID uuid.UUID) (*AccountExport, []string, error)
+	DeleteTenantAndUser(ctx context.Context, tenantID, userID uuid.UUID) ([]string, error)
+}
+
+type OnboardingStore interface {
+	CreateResumeDocument(ctx context.Context, doc *ResumeDocument) error
+	GetResumeDocument(ctx context.Context, tenantID, docID uuid.UUID) (*ResumeDocument, error)
+	UpdateResumeDocumentStatus(ctx context.Context, tenantID, docID uuid.UUID, status ParsingStatus, parsingErr *string) error
+	ListResumeDocuments(ctx context.Context, tenantID, candidateID uuid.UUID) ([]ResumeDocument, error)
+
+	CreateResumeExtraction(ctx context.Context, ext *ResumeExtraction) error
+	GetLatestResumeExtraction(ctx context.Context, tenantID, docID uuid.UUID) (*ResumeExtraction, error)
+	GetLatestCandidateExtraction(ctx context.Context, tenantID, candidateID uuid.UUID) (*ResumeExtraction, error)
+	ConfirmResumeExtraction(ctx context.Context, tenantID, extID uuid.UUID) error
+
+	ListSkills(ctx context.Context, tenantID, candidateID uuid.UUID, status *SkillVerificationStatus) ([]CandidateSkill, error)
+	UpsertSkill(ctx context.Context, skill *CandidateSkill) error
+	UpdateSkillStatus(ctx context.Context, tenantID, candidateID, skillID uuid.UUID, status SkillVerificationStatus) error
+	DeleteSkill(ctx context.Context, tenantID, candidateID, skillID uuid.UUID) error
+
+	ListProjects(ctx context.Context, tenantID, candidateID uuid.UUID, status *SkillVerificationStatus) ([]CandidateProject, error)
+	CreateProject(ctx context.Context, proj *CandidateProject) error
+	UpdateProjectStatus(ctx context.Context, tenantID, candidateID, projID uuid.UUID, status SkillVerificationStatus) error
+
+	ListEducation(ctx context.Context, tenantID, candidateID uuid.UUID, status *SkillVerificationStatus) ([]CandidateEducation, error)
+	CreateEducation(ctx context.Context, edu *CandidateEducation) error
+	UpdateEducationStatus(ctx context.Context, tenantID, candidateID, eduID uuid.UUID, status SkillVerificationStatus) error
+
+	ListExperience(ctx context.Context, tenantID, candidateID uuid.UUID, status *SkillVerificationStatus) ([]CandidateExperience, error)
+	CreateExperience(ctx context.Context, exp *CandidateExperience) error
+	UpdateExperienceStatus(ctx context.Context, tenantID, candidateID, expID uuid.UUID, status SkillVerificationStatus) error
+}
+
+// ObjectStorage abstracts private resume object persistence (local filesystem or S3/MinIO).
+type ObjectStorage interface {
+	PutObject(ctx context.Context, key string, contentType string, data []byte) error
+	GetObject(ctx context.Context, key string) ([]byte, error)
+	DeleteObject(ctx context.Context, key string) error
+	SignedURL(ctx context.Context, key string, ttl time.Duration) (string, error)
 }
 
 type CandidateStore interface {
@@ -127,6 +183,7 @@ type TaskEnqueuer interface {
 	EnqueuePrepareApplication(ctx context.Context, jobID, candidateID uuid.UUID, regenerate bool) error
 	EnqueueBrowserExecution(ctx context.Context, browserTaskID, applicationID uuid.UUID, idempotencyKey string) error
 	EnqueueApplicationVerify(ctx context.Context, applicationID, browserTaskID uuid.UUID) error
+	EnqueueResumeExtract(ctx context.Context, tenantID, candidateID, resumeDocumentID uuid.UUID) error
 }
 
 // LLMClient abstracts structured JSON generation with explicit schema and timeout controls.

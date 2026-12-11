@@ -33,6 +33,7 @@ const (
 	TypeApplicationBrowserExec = "application:browser_exec"
 	TypeApplicationVerify      = "application:verify"
 	TypeNotificationSend       = "notification:send"
+	TypeResumeExtract          = "resume:extract"
 )
 
 type ScanAllPayload struct {
@@ -77,6 +78,12 @@ type NotificationPayload struct {
 	ApplicationID string `json:"application_id"`
 	EventType     string `json:"event_type"`
 	Message       string `json:"message"`
+}
+
+type ResumeExtractPayload struct {
+	TenantID         string `json:"tenant_id"`
+	CandidateID      string `json:"candidate_id"`
+	ResumeDocumentID string `json:"resume_document_id"`
 }
 
 func NewScanAllTask(triggeredBy, requestID string) (*asynq.Task, []asynq.Option, error) {
@@ -198,6 +205,22 @@ func NewNotificationTask(applicationID uuid.UUID, eventType, message string) (*a
 	}
 	return asynq.NewTask(TypeNotificationSend, b), []asynq.Option{
 		asynq.Queue(QueueDefault),
+		asynq.MaxRetry(3),
+	}, nil
+}
+
+func NewResumeExtractTask(tenantID, candidateID, resumeDocumentID uuid.UUID) (*asynq.Task, []asynq.Option, error) {
+	b, err := json.Marshal(ResumeExtractPayload{
+		TenantID:         tenantID.String(),
+		CandidateID:      candidateID.String(),
+		ResumeDocumentID: resumeDocumentID.String(),
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	return asynq.NewTask(TypeResumeExtract, b), []asynq.Option{
+		asynq.Queue(QueueDefault),
+		asynq.TaskID("resume_extract:" + resumeDocumentID.String()),
 		asynq.MaxRetry(3),
 	}, nil
 }

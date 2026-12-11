@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/devansh/internpilot/internal/domain"
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -123,8 +124,30 @@ func (s *PGStore) WithTx(ctx context.Context, fn func(domain.Store) error) error
 	return nil
 }
 
+// WithTenantTx executes fn inside a transaction with app.current_tenant_id set for PostgreSQL RLS.
+func (s *PGStore) WithTenantTx(ctx context.Context, tenantID uuid.UUID, fn func(domain.Store) error) error {
+	if tenantID == uuid.Nil {
+		return fmt.Errorf("%w: tenant_id is required", domain.ErrInvalidInput)
+	}
+	return s.WithTx(ctx, func(txStore domain.Store) error {
+		pgTx := txStore.(*PGStore)
+		if _, err := pgTx.db.Exec(ctx, "SELECT set_config('app.current_tenant_id', $1, true)", tenantID.String()); err != nil {
+			return fmt.Errorf("set tenant RLS context: %w", err)
+		}
+		return fn(txStore)
+	})
+}
+
 func (s *PGStore) Auth() domain.AuthStore {
 	return &authStore{db: s.db}
+}
+
+func (s *PGStore) Tenants() domain.TenantStore {
+	return &tenantStore{store: s, db: s.db}
+}
+
+func (s *PGStore) Onboarding() domain.OnboardingStore {
+	return &onboardingStore{db: s.db}
 }
 
 func (s *PGStore) Candidates() domain.CandidateStore {

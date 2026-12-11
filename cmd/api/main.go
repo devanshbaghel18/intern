@@ -16,6 +16,7 @@ import (
 	"github.com/devansh/internpilot/internal/domain"
 	"github.com/devansh/internpilot/internal/httpapi"
 	"github.com/devansh/internpilot/internal/platform"
+	"github.com/devansh/internpilot/internal/storage"
 	"github.com/devansh/internpilot/internal/store"
 	"github.com/devansh/internpilot/internal/tasks"
 )
@@ -95,6 +96,10 @@ func RunServer(
 	}
 
 	appSvc := application.NewService(store, enqueuer)
+	objStore, err := storage.NewObjectStorage(cfg)
+	if err != nil {
+		return fmt.Errorf("init object storage: %w", err)
+	}
 	router := httpapi.NewRouter(httpapi.RouterDeps{
 		Config:          cfg,
 		Logger:          logger,
@@ -103,6 +108,7 @@ func RunServer(
 		AppService:      appSvc,
 		Enqueuer:        enqueuer,
 		BrowserExecutor: browserExecutor,
+		ObjectStorage:   objStore,
 		RedisPing:       redisPing,
 	})
 

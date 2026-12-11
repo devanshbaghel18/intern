@@ -149,13 +149,16 @@ func (h *apiHandler) handleScanCompany(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if h.enqueuer == nil {
+		h.metrics.RecordDiscoveryScan("company", "error")
 		writeError(w, r, http.StatusServiceUnavailable, "TASK_QUEUE_UNAVAILABLE", "task queue is not configured", nil)
 		return
 	}
 	if err := h.enqueuer.EnqueueScanCompany(r.Context(), id, true, RequestIDFromContext(r.Context())); err != nil {
+		h.metrics.RecordDiscoveryScan("company", "error")
 		writeDomainError(w, r, err)
 		return
 	}
+	h.metrics.RecordDiscoveryScan("company", "queued")
 	writeJSON(w, http.StatusAccepted, map[string]any{
 		"status":     "queued",
 		"company_id": id,

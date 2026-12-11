@@ -107,15 +107,24 @@ func writeJSON(w http.ResponseWriter, status int, payload any) {
 }
 
 func writeError(w http.ResponseWriter, r *http.Request, status int, code, msg string, details map[string]any) {
+	if r != nil {
+		if m := metricsFromContext(r.Context()); m != nil {
+			m.RecordError(code, status)
+		}
+	}
 	if details == nil {
 		details = map[string]any{}
+	}
+	reqID := ""
+	if r != nil {
+		reqID = RequestIDFromContext(r.Context())
 	}
 	writeJSON(w, status, ErrorEnvelope{
 		Error: ErrorBody{
 			Code:      code,
 			Message:   msg,
 			Details:   details,
-			RequestID: RequestIDFromContext(r.Context()),
+			RequestID: reqID,
 		},
 	})
 }

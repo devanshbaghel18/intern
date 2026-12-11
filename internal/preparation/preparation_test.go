@@ -67,6 +67,8 @@ func newPrepMockStore(candID uuid.UUID) *prepMockStore {
 func (m *prepMockStore) WithTx(_ context.Context, fn func(domain.Store) error) error { return fn(m) }
 func (m *prepMockStore) Ping(context.Context) error                                  { return nil }
 func (m *prepMockStore) Auth() domain.AuthStore                                      { return nil }
+func (m *prepMockStore) Tenants() domain.TenantStore                                 { return nil }
+func (m *prepMockStore) Onboarding() domain.OnboardingStore                          { return nil }
 func (m *prepMockStore) Candidates() domain.CandidateStore                           { return m }
 func (m *prepMockStore) Resumes() domain.ResumeStore                                 { return m }
 func (m *prepMockStore) Companies() domain.CompanyStore                              { return nil }

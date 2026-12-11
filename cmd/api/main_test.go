@@ -18,6 +18,8 @@ type noopStore struct{}
 func (noopStore) WithTx(_ context.Context, fn func(domain.Store) error) error { return fn(noopStore{}) }
 func (noopStore) Ping(context.Context) error                                  { return nil }
 func (noopStore) Auth() domain.AuthStore                                      { return nil }
+func (noopStore) Tenants() domain.TenantStore                                 { return nil }
+func (noopStore) Onboarding() domain.OnboardingStore                          { return nil }
 func (noopStore) Candidates() domain.CandidateStore                           { return nil }
 func (noopStore) Resumes() domain.ResumeStore                                 { return nil }
 func (noopStore) Companies() domain.CompanyStore                              { return nil }

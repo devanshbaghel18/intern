@@ -8,17 +8,21 @@ import (
 )
 
 type User struct {
-	ID           uuid.UUID `json:"id"`
-	Email        string    `json:"email"`
-	PasswordHash string    `json:"-"`
-	Role         string    `json:"role"`
-	CreatedAt    time.Time `json:"created_at"`
-	UpdatedAt    time.Time `json:"updated_at"`
+	ID              uuid.UUID  `json:"id"`
+	Email           string     `json:"email"`
+	FullName        *string    `json:"full_name,omitempty"`
+	PasswordHash    string     `json:"-"`
+	Role            string     `json:"role"`
+	EmailVerifiedAt *time.Time `json:"email_verified_at,omitempty"`
+	DeletedAt       *time.Time `json:"deleted_at,omitempty"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
 }
 
 type AuthSession struct {
 	ID        uuid.UUID  `json:"id"`
 	UserID    uuid.UUID  `json:"user_id"`
+	TenantID  uuid.UUID  `json:"tenant_id,omitempty"`
 	TokenHash string     `json:"-"`
 	ExpiresAt time.Time  `json:"expires_at"`
 	RevokedAt *time.Time `json:"revoked_at,omitempty"`
@@ -27,8 +31,35 @@ type AuthSession struct {
 	CreatedAt time.Time  `json:"created_at"`
 }
 
+type Tenant struct {
+	ID        uuid.UUID `json:"id"`
+	Name      string    `json:"name"`
+	Slug      string    `json:"slug"`
+	Plan      string    `json:"plan"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+type TenantMembership struct {
+	ID        uuid.UUID `json:"id"`
+	TenantID  uuid.UUID `json:"tenant_id"`
+	UserID    uuid.UUID `json:"user_id"`
+	Role      string    `json:"role"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type VerificationToken struct {
+	ID        uuid.UUID  `json:"id"`
+	UserID    uuid.UUID  `json:"user_id"`
+	TokenHash string     `json:"-"`
+	ExpiresAt time.Time  `json:"expires_at"`
+	UsedAt    *time.Time `json:"used_at,omitempty"`
+	CreatedAt time.Time  `json:"created_at"`
+}
+
 type CandidateProfile struct {
 	ID                     uuid.UUID  `json:"id"`
+	TenantID               uuid.UUID  `json:"tenant_id,omitempty"`
 	UserID                 uuid.UUID  `json:"user_id"`
 	FullName               string     `json:"full_name"`
 	Email                  string     `json:"email"`
@@ -47,12 +78,14 @@ type CandidateProfile struct {
 	Skills                 []string   `json:"skills"`
 	TechnicalInterests     []string   `json:"technical_interests"`
 	DefaultResumeID        *uuid.UUID `json:"default_resume_id,omitempty"`
+	ConfirmedAt            *time.Time `json:"confirmed_at,omitempty"`
 	CreatedAt              time.Time  `json:"created_at"`
 	UpdatedAt              time.Time  `json:"updated_at"`
 }
 
 type Preferences struct {
 	ID                      uuid.UUID          `json:"id"`
+	TenantID                uuid.UUID          `json:"tenant_id,omitempty"`
 	CandidateID             uuid.UUID          `json:"candidate_id"`
 	MinStipendMonthly       *int64             `json:"min_stipend_monthly"` // Nullable; never hardcoded
 	StipendCurrency         string             `json:"stipend_currency"`
@@ -76,6 +109,7 @@ type Preferences struct {
 
 type CandidateFact struct {
 	ID                 uuid.UUID              `json:"id"`
+	TenantID           uuid.UUID              `json:"tenant_id,omitempty"`
 	CandidateID        uuid.UUID              `json:"candidate_id"`
 	Category           FactCategory           `json:"category"`
 	FactKey            string                 `json:"fact_key"`
@@ -92,6 +126,7 @@ type CandidateFact struct {
 
 type ResumeVersion struct {
 	ID                uuid.UUID            `json:"id"`
+	TenantID          uuid.UUID            `json:"tenant_id,omitempty"`
 	CandidateID       uuid.UUID            `json:"candidate_id"`
 	Name              string               `json:"name"`
 	Specialization    ResumeSpecialization `json:"specialization"`
@@ -369,6 +404,7 @@ type SubmissionAuthorization struct {
 
 type AuditLog struct {
 	ID           uuid.UUID       `json:"id"`
+	TenantID     uuid.UUID       `json:"tenant_id,omitempty"`
 	ActorType    string          `json:"actor_type"`
 	ActorID      string          `json:"actor_id"`
 	Action       string          `json:"action"`
@@ -454,4 +490,108 @@ type ActivityItem struct {
 	ResourceID *string         `json:"resource_id,omitempty"`
 	Metadata   json.RawMessage `json:"metadata,omitempty"`
 	CreatedAt  time.Time       `json:"created_at"`
+}
+
+type ResumeDocument struct {
+	ID               uuid.UUID     `json:"id"`
+	TenantID         uuid.UUID     `json:"tenant_id"`
+	CandidateID      uuid.UUID     `json:"candidate_id"`
+	ObjectKey        string        `json:"-"` // Never expose raw storage key publicly
+	OriginalFilename string        `json:"original_filename"`
+	MimeType         string        `json:"mime_type"`
+	FileSizeBytes    int64         `json:"file_size_bytes"`
+	SHA256Hash       string        `json:"sha256_hash"`
+	ParsingStatus    ParsingStatus `json:"parsing_status"`
+	ParsingError     *string       `json:"parsing_error,omitempty"`
+	CreatedAt        time.Time     `json:"created_at"`
+	UpdatedAt        time.Time     `json:"updated_at"`
+}
+
+type ResumeExtraction struct {
+	ID                uuid.UUID        `json:"id"`
+	TenantID          uuid.UUID        `json:"tenant_id"`
+	ResumeDocumentID  uuid.UUID        `json:"resume_document_id"`
+	ModelVersion      string           `json:"model_version"`
+	PromptVersion     string           `json:"prompt_version"`
+	RawStructuredJSON json.RawMessage  `json:"raw_structured_json"`
+	Uncertainties     json.RawMessage  `json:"uncertainties"`
+	Status            ExtractionStatus `json:"status"`
+	ConfirmedAt       *time.Time       `json:"confirmed_at,omitempty"`
+	CreatedAt         time.Time        `json:"created_at"`
+}
+
+type CandidateSkill struct {
+	ID                 uuid.UUID               `json:"id"`
+	TenantID           uuid.UUID               `json:"tenant_id"`
+	CandidateID        uuid.UUID               `json:"candidate_id"`
+	SkillName          string                  `json:"skill_name"`
+	Category           string                  `json:"category"`
+	Evidence           *string                 `json:"evidence,omitempty"`
+	SourceSection      *string                 `json:"source_section,omitempty"`
+	EvidenceType       SkillEvidenceType       `json:"evidence_type"`
+	Proficiency        string                  `json:"proficiency"`
+	Confidence         float64                 `json:"confidence"`
+	VerificationStatus SkillVerificationStatus `json:"verification_status"`
+	ResumeDocumentID   *uuid.UUID              `json:"resume_document_id,omitempty"`
+	CreatedAt          time.Time               `json:"created_at"`
+	UpdatedAt          time.Time               `json:"updated_at"`
+}
+
+type CandidateProject struct {
+	ID                 uuid.UUID               `json:"id"`
+	TenantID           uuid.UUID               `json:"tenant_id"`
+	CandidateID        uuid.UUID               `json:"candidate_id"`
+	Name               string                  `json:"name"`
+	Description        *string                 `json:"description,omitempty"`
+	TechStack          []string                `json:"tech_stack"`
+	URL                *string                 `json:"url,omitempty"`
+	VerificationStatus SkillVerificationStatus `json:"verification_status"`
+	ResumeDocumentID   *uuid.UUID              `json:"resume_document_id,omitempty"`
+	CreatedAt          time.Time               `json:"created_at"`
+	UpdatedAt          time.Time               `json:"updated_at"`
+}
+
+type CandidateEducation struct {
+	ID                 uuid.UUID               `json:"id"`
+	TenantID           uuid.UUID               `json:"tenant_id"`
+	CandidateID        uuid.UUID               `json:"candidate_id"`
+	Institution        string                  `json:"institution"`
+	Degree             string                  `json:"degree"`
+	FieldOfStudy       *string                 `json:"field_of_study,omitempty"`
+	StartYear          *int                    `json:"start_year,omitempty"`
+	EndYear            *int                    `json:"end_year,omitempty"`
+	GPA                *string                 `json:"gpa,omitempty"`
+	VerificationStatus SkillVerificationStatus `json:"verification_status"`
+	ResumeDocumentID   *uuid.UUID              `json:"resume_document_id,omitempty"`
+	CreatedAt          time.Time               `json:"created_at"`
+	UpdatedAt          time.Time               `json:"updated_at"`
+}
+
+type CandidateExperience struct {
+	ID                 uuid.UUID               `json:"id"`
+	TenantID           uuid.UUID               `json:"tenant_id"`
+	CandidateID        uuid.UUID               `json:"candidate_id"`
+	Company            string                  `json:"company"`
+	Role               string                  `json:"role"`
+	StartDate          *string                 `json:"start_date,omitempty"`
+	EndDate            *string                 `json:"end_date,omitempty"`
+	Highlights         []string                `json:"highlights"`
+	VerificationStatus SkillVerificationStatus `json:"verification_status"`
+	ResumeDocumentID   *uuid.UUID              `json:"resume_document_id,omitempty"`
+	CreatedAt          time.Time               `json:"created_at"`
+	UpdatedAt          time.Time               `json:"updated_at"`
+}
+
+type AccountExport struct {
+	ExportedAt   time.Time             `json:"exported_at"`
+	User         User                  `json:"user"`
+	Tenant       Tenant                `json:"tenant"`
+	Profile      *CandidateProfile     `json:"profile,omitempty"`
+	Preferences  *Preferences          `json:"preferences,omitempty"`
+	Skills       []CandidateSkill      `json:"skills"`
+	Projects     []CandidateProject    `json:"projects"`
+	Education    []CandidateEducation  `json:"education"`
+	Experience   []CandidateExperience `json:"experience"`
+	Resumes      []ResumeVersion       `json:"resumes"`
+	Applications []Application         `json:"applications"`
 }
