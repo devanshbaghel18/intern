@@ -85,6 +85,8 @@ func (s *tenantScopedStore) WithTx(_ context.Context, fn func(domain.Store) erro
 }
 func (s *tenantScopedStore) Ping(context.Context) error            { return nil }
 func (s *tenantScopedStore) Auth() domain.AuthStore                { return s }
+func (s *tenantScopedStore) Tenants() domain.TenantStore           { return nil }
+func (s *tenantScopedStore) Onboarding() domain.OnboardingStore    { return nil }
 func (s *tenantScopedStore) Candidates() domain.CandidateStore     { return s }
 func (s *tenantScopedStore) Resumes() domain.ResumeStore           { return s }
 func (s *tenantScopedStore) Companies() domain.CompanyStore        { return s }
@@ -124,6 +126,33 @@ func (s *tenantScopedStore) CreateUser(_ context.Context, user *domain.User) err
 	cp := *user
 	s.users[cp.ID] = &cp
 	s.usersByEmail[cp.Email] = &cp
+	return nil
+}
+
+func (s *tenantScopedStore) UpdateUser(_ context.Context, user *domain.User) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	cp := *user
+	s.users[cp.ID] = &cp
+	s.usersByEmail[cp.Email] = &cp
+	return nil
+}
+
+func (s *tenantScopedStore) SoftDeleteUser(_ context.Context, id uuid.UUID) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.users, id)
+	return nil
+}
+
+func (s *tenantScopedStore) RevokeAllUserSessions(_ context.Context, userID uuid.UUID) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for k, sess := range s.sessions {
+		if sess.UserID == userID {
+			delete(s.sessions, k)
+		}
+	}
 	return nil
 }
 
@@ -744,6 +773,9 @@ func (n *noopEnqueuer) EnqueueBrowserExecution(context.Context, uuid.UUID, uuid.
 	return nil
 }
 func (n *noopEnqueuer) EnqueueApplicationVerify(context.Context, uuid.UUID, uuid.UUID) error {
+	return nil
+}
+func (n *noopEnqueuer) EnqueueResumeExtract(context.Context, uuid.UUID, uuid.UUID, uuid.UUID) error {
 	return nil
 }
 
