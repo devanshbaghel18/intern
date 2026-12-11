@@ -51,6 +51,8 @@ export function AuthenticatedRoutes() {
     <AppLayout>
       <Routes>
         <Route path="/" element={<OverviewPage />} />
+        <Route path="/register" element={<Navigate to="/onboarding" replace />} />
+        <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/profile/review" element={<ProfileReviewPage />} />
         <Route path="/opportunities" element={<OpportunitiesPage />} />
