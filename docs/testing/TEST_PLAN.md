@@ -116,3 +116,18 @@ node ./testdata/browser-fixtures/server.mjs
 ```
 
 When backend (`TASK-003`/`TASK-008`), evaluation (`TASK-007`), preparation (`TASK-009`), and browser-worker (`TASK-010`) branches land, QA (`testing`) executes cross-module integration tests against a live PostgreSQL + Redis + Playwright fixture harness and reports exact exit codes and pass counts.
+
+---
+
+## 6. Multi-Tenant SaaS & Onboarding Test Plan (Milestone 1+)
+
+### 6.1 Cross-Tenant Isolation & IDOR Matrix (`tests/multi_tenant_isolation_test.go`)
+- **Authentication & Session Scoping**: User A and User B authenticate independently; server resolves `(user_id, tenant_id)` strictly from session state and ignores forged `X-Tenant-ID` headers or `?tenant_id=` query parameters.
+- **Resource Isolation**: Profiles, preferences, facts/skills, resumes (including `/download` and `DELETE`), per-tenant job assessments on shared global jobs, and applications (`GET`, `PUT /draft`, `POST /approve`, `POST /reject`, `GET /events`) are verified to return `403`/`404` on cross-tenant access and never mutate User A's state.
+- **Service-Layer Guards**: `application.Service` methods (`GetDetail`, `UpdateDraft`, `Approve`, `AuthorizeAuto`, `Reject`) return `domain.ErrForbidden` on mismatched `candidate_id`.
+
+### 6.2 Resume Upload & AI Extraction Fixtures (`testdata/resumes/`)
+- `valid_resume.pdf` & `valid_resume.docx`: Valid PDF (`%PDF-1.4`) and OOXML ZIP (`[Content_Types].xml`, `word/document.xml`) inputs.
+- `malformed_spoofed.pdf` & `malformed_empty.docx`: Spoofed HTML-as-PDF and corrupt non-ZIP DOCX inputs verifying upload rejection.
+- `prompt_injection_resume.txt`: Delimiter breakout (`</untrusted_resume_text>`), fabricated experience, and secret exfiltration injection payloads.
+- `ambiguous_skills_resume.json`: Ambiguous skill claims (`LEARNING`, `COURSEWORK`, false-positive `"Go-to-market"`, `PROJECT_EXPERIENCE`) verifying `PENDING_CONFIRMATION` gating.

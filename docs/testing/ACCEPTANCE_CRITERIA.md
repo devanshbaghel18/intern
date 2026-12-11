@@ -47,3 +47,13 @@ This document defines the release acceptance criteria for InternPilot across dom
 | Integration & Concurrency Suite | `go test -race -count=1 ./tests/...` | All tests in `tests/` pass |
 | Browser Worker Suite | `cd browser-worker && npm test` | Vitest suite passes |
 | Web Frontend Suite | `cd web && npm test` | Vitest suite passes |
+
+---
+
+## 5. Multi-Tenant SaaS & Resume Intelligence (Milestone 1+)
+
+| ID | Criterion | Verification Method | Status |
+|---|---|---|---|
+| **AC-13** | **Strict Multi-Tenant Data & IDOR Isolation**: Separate authenticated users cannot read, modify, or delete each other's profiles, preferences, skills/facts, resumes, assessments, or applications (`403`/`404`). Client-supplied `X-Tenant-ID` / `tenant_id` overrides are ignored. | `tests/multi_tenant_isolation_test.go` (`TestMultiTenantUserIsolationAcrossAPI`, `TestApplicationServiceCrossTenantIDOR`) | Verified |
+| **AC-14** | **Private Object Storage & PDF/DOCX Upload Validation**: Resume uploads enforce size caps, `%PDF-` magic-byte checks, OOXML ZIP (`[Content_Types].xml`, `word/document.xml`) validation, and private storage with zero public URLs. | `testdata/resumes/`, `tests/multi_tenant_isolation_test.go` (`TestResumeFixturesManifestAndValidation`) | Verified |
+| **AC-15** | **AI Extraction `PENDING_CONFIRMATION` Gating & Prompt Injection Safety**: AI-extracted skills, projects, education, and experience enter as `PENDING_CONFIRMATION` and cannot be used as verified facts until confirmed; embedded prompt injections in resumes are neutralized. | `testdata/resumes/prompt_injection_resume.txt`, `testdata/resumes/ambiguous_skills_resume.json` | Verified |
