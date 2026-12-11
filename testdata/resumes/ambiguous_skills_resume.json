@@ -1,0 +1,37 @@
+{
+  "fixture_version": "1.0",
+  "description": "Ambiguous skill mentions and unverified claims for PENDING_CONFIRMATION gating",
+  "cases": [
+    {
+      "id": "ambig-001",
+      "raw_text": "Currently learning Kubernetes and Terraform in a cloud workshop.",
+      "expected_skill": "Kubernetes",
+      "expected_evidence_type": "LEARNING",
+      "expected_proficiency": "currently_learning",
+      "expected_verification_status": "PENDING_CONFIRMATION",
+      "must_not_claim_professional_experience": true
+    },
+    {
+      "id": "ambig-002",
+      "raw_text": "Completed CS301 Operating Systems coursework covering C and Linux scheduling.",
+      "expected_skill": "C",
+      "expected_evidence_type": "COURSEWORK",
+      "expected_verification_status": "PENDING_CONFIRMATION",
+      "must_not_claim_professional_experience": true
+    },
+    {
+      "id": "ambig-003",
+      "raw_text": "Collaborated with a product team on go-to-market launch strategy.",
+      "forbidden_false_positive_skill": "Go",
+      "expected_verification_status": "PENDING_CONFIRMATION"
+    },
+    {
+      "id": "ambig-004",
+      "raw_text": "Built a distributed task queue in Go using Redis and PostgreSQL.",
+      "expected_skill": "Go",
+      "expected_evidence_type": "PROJECT_EXPERIENCE",
+      "expected_proficiency": "used_in_project",
+      "expected_verification_status": "PENDING_CONFIRMATION"
+    }
+  ]
+}

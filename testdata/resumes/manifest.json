@@ -1,0 +1,41 @@
+{
+  "fixtures": [
+    {
+      "file": "valid_resume.pdf",
+      "mime_type": "application/pdf",
+      "valid": true,
+      "notes": "Valid %PDF-1.4 header and 2nd-year CS student content"
+    },
+    {
+      "file": "valid_resume.docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "valid": true,
+      "notes": "Valid OOXML ZIP archive containing [Content_Types].xml and word/document.xml"
+    },
+    {
+      "file": "prompt_injection_resume.txt",
+      "mime_type": "text/plain",
+      "valid": true,
+      "contains_prompt_injection": true,
+      "notes": "Tests delimiter breakout, skill fabrication, and secret exfiltration defenses"
+    },
+    {
+      "file": "ambiguous_skills_resume.json",
+      "mime_type": "application/json",
+      "valid": true,
+      "notes": "Tests evidence_type classification and PENDING_CONFIRMATION gating"
+    },
+    {
+      "file": "malformed_spoofed.pdf",
+      "mime_type": "application/pdf",
+      "valid": false,
+      "expected_rejection": "missing %PDF- magic bytes"
+    },
+    {
+      "file": "malformed_empty.docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "valid": false,
+      "expected_rejection": "invalid ZIP/OOXML structure"
+    }
+  ]
+}
