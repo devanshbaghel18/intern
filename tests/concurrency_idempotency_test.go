@@ -99,6 +99,8 @@ func (s *concurrentTestStore) WithTx(_ context.Context, fn func(domain.Store) er
 
 func (s *concurrentTestStore) Ping(context.Context) error            { return nil }
 func (s *concurrentTestStore) Auth() domain.AuthStore                { return nil }
+func (s *concurrentTestStore) Tenants() domain.TenantStore           { return nil }
+func (s *concurrentTestStore) Onboarding() domain.OnboardingStore    { return nil }
 func (s *concurrentTestStore) Candidates() domain.CandidateStore     { return s }
 func (s *concurrentTestStore) Resumes() domain.ResumeStore           { return s }
 func (s *concurrentTestStore) Companies() domain.CompanyStore        { return s }
@@ -557,6 +559,9 @@ func (e *countingEnqueuer) EnqueueBrowserExecution(context.Context, uuid.UUID, u
 	return nil
 }
 func (e *countingEnqueuer) EnqueueApplicationVerify(context.Context, uuid.UUID, uuid.UUID) error {
+	return nil
+}
+func (e *countingEnqueuer) EnqueueResumeExtract(context.Context, uuid.UUID, uuid.UUID, uuid.UUID) error {
 	return nil
 }
 

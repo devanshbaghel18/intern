@@ -38,6 +38,8 @@ func (m *mockStoreWrapper) WithTx(ctx context.Context, fn func(domain.Store) err
 }
 func (m *mockStoreWrapper) Ping(context.Context) error            { return nil }
 func (m *mockStoreWrapper) Auth() domain.AuthStore                { return m.auth }
+func (m *mockStoreWrapper) Tenants() domain.TenantStore           { return nil }
+func (m *mockStoreWrapper) Onboarding() domain.OnboardingStore    { return nil }
 func (m *mockStoreWrapper) Candidates() domain.CandidateStore     { return nil }
 func (m *mockStoreWrapper) Resumes() domain.ResumeStore           { return nil }
 func (m *mockStoreWrapper) Companies() domain.CompanyStore        { return nil }
@@ -73,6 +75,36 @@ func (a *mockAuthStore) CreateUser(_ context.Context, user *domain.User) error {
 	cp := *user
 	a.users[user.ID] = &cp
 	a.byEmail[user.Email] = &cp
+	return nil
+}
+func (a *mockAuthStore) UpdateUser(_ context.Context, user *domain.User) error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	cp := *user
+	a.users[user.ID] = &cp
+	a.byEmail[user.Email] = &cp
+	return nil
+}
+func (a *mockAuthStore) SoftDeleteUser(_ context.Context, id uuid.UUID) error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	u, ok := a.users[id]
+	if !ok {
+		return domain.ErrNotFound
+	}
+	now := time.Now().UTC()
+	u.DeletedAt = &now
+	return nil
+}
+func (a *mockAuthStore) RevokeAllUserSessions(_ context.Context, userID uuid.UUID) error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	now := time.Now().UTC()
+	for _, s := range a.sessions {
+		if s.UserID == userID && s.RevokedAt == nil {
+			s.RevokedAt = &now
+		}
+	}
 	return nil
 }
 func (a *mockAuthStore) CreateSession(_ context.Context, sess *domain.AuthSession) error {

@@ -47,6 +47,8 @@ func (m *discoveryMockStore) WithTx(_ context.Context, fn func(domain.Store) err
 }
 func (m *discoveryMockStore) Ping(context.Context) error            { return nil }
 func (m *discoveryMockStore) Auth() domain.AuthStore                { return nil }
+func (m *discoveryMockStore) Tenants() domain.TenantStore           { return nil }
+func (m *discoveryMockStore) Onboarding() domain.OnboardingStore    { return nil }
 func (m *discoveryMockStore) Candidates() domain.CandidateStore     { return m }
 func (m *discoveryMockStore) Resumes() domain.ResumeStore           { return nil }
 func (m *discoveryMockStore) Companies() domain.CompanyStore        { return m }
@@ -213,6 +215,9 @@ func (e *assessEnqueuer) EnqueueBrowserExecution(context.Context, uuid.UUID, uui
 	return nil
 }
 func (e *assessEnqueuer) EnqueueApplicationVerify(context.Context, uuid.UUID, uuid.UUID) error {
+	return nil
+}
+func (e *assessEnqueuer) EnqueueResumeExtract(context.Context, uuid.UUID, uuid.UUID, uuid.UUID) error {
 	return nil
 }
 

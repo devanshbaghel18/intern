@@ -19,20 +19,39 @@ var _ domain.CandidateStore = (*candidateStore)(nil)
 func (s *candidateStore) GetPrimaryProfile(ctx context.Context) (*domain.CandidateProfile, error) {
 	var p domain.CandidateProfile
 	var userID *uuid.UUID
-	err := s.db.QueryRow(ctx, `
-		SELECT id, user_id, full_name, email, phone, location, university, degree, major,
-		       current_academic_year, expected_graduation_year, graduation_date,
-		       linkedin_url, github_url, portfolio_url, summary,
-		       skills, technical_interests, default_resume_id, created_at, updated_at
-		FROM candidate_profiles
-		ORDER BY created_at ASC
-		LIMIT 1
-	`).Scan(
-		&p.ID, &userID, &p.FullName, &p.Email, &p.Phone, &p.Location, &p.University, &p.Degree, &p.Major,
-		&p.CurrentAcademicYear, &p.ExpectedGraduationYear, &p.GraduationDate,
-		&p.LinkedInURL, &p.GitHubURL, &p.PortfolioURL, &p.Summary,
-		&p.Skills, &p.TechnicalInterests, &p.DefaultResumeID, &p.CreatedAt, &p.UpdatedAt,
-	)
+	var err error
+	if tid, ok := domain.TenantFromContext(ctx); ok {
+		err = s.db.QueryRow(ctx, `
+			SELECT id, tenant_id, user_id, full_name, email, phone, location, university, degree, major,
+			       current_academic_year, expected_graduation_year, graduation_date,
+			       linkedin_url, github_url, portfolio_url, summary,
+			       skills, technical_interests, default_resume_id, confirmed_at, created_at, updated_at
+			FROM candidate_profiles
+			WHERE tenant_id = $1
+			ORDER BY created_at ASC
+			LIMIT 1
+		`, tid).Scan(
+			&p.ID, &p.TenantID, &userID, &p.FullName, &p.Email, &p.Phone, &p.Location, &p.University, &p.Degree, &p.Major,
+			&p.CurrentAcademicYear, &p.ExpectedGraduationYear, &p.GraduationDate,
+			&p.LinkedInURL, &p.GitHubURL, &p.PortfolioURL, &p.Summary,
+			&p.Skills, &p.TechnicalInterests, &p.DefaultResumeID, &p.ConfirmedAt, &p.CreatedAt, &p.UpdatedAt,
+		)
+	} else {
+		err = s.db.QueryRow(ctx, `
+			SELECT id, user_id, full_name, email, phone, location, university, degree, major,
+			       current_academic_year, expected_graduation_year, graduation_date,
+			       linkedin_url, github_url, portfolio_url, summary,
+			       skills, technical_interests, default_resume_id, created_at, updated_at
+			FROM candidate_profiles
+			ORDER BY created_at ASC
+			LIMIT 1
+		`).Scan(
+			&p.ID, &userID, &p.FullName, &p.Email, &p.Phone, &p.Location, &p.University, &p.Degree, &p.Major,
+			&p.CurrentAcademicYear, &p.ExpectedGraduationYear, &p.GraduationDate,
+			&p.LinkedInURL, &p.GitHubURL, &p.PortfolioURL, &p.Summary,
+			&p.Skills, &p.TechnicalInterests, &p.DefaultResumeID, &p.CreatedAt, &p.UpdatedAt,
+		)
+	}
 	if err != nil {
 		return nil, mapDBError(err)
 	}
@@ -54,8 +73,57 @@ func (s *candidateStore) UpsertProfile(ctx context.Context, profile *domain.Cand
 	if profile.ID == uuid.Nil {
 		profile.ID = uuid.New()
 	}
+	if profile.TenantID == uuid.Nil {
+		if tid, ok := domain.TenantFromContext(ctx); ok {
+			profile.TenantID = tid
+		}
+	}
 	profile.Skills = nonNilStrings(profile.Skills)
 	profile.TechnicalInterests = nonNilStrings(profile.TechnicalInterests)
+
+	if profile.TenantID != uuid.Nil {
+		err := s.db.QueryRow(ctx, `
+			INSERT INTO candidate_profiles (
+				id, tenant_id, user_id, full_name, email, phone, location, university, degree, major,
+				current_academic_year, expected_graduation_year, graduation_date,
+				linkedin_url, github_url, portfolio_url, summary,
+				skills, technical_interests, default_resume_id, confirmed_at
+			) VALUES (
+				$1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+				$11, $12, $13,
+				$14, $15, $16, $17,
+				$18, $19, $20, $21
+			)
+			ON CONFLICT (user_id) DO UPDATE SET
+				full_name = EXCLUDED.full_name,
+				email = EXCLUDED.email,
+				phone = EXCLUDED.phone,
+				location = EXCLUDED.location,
+				university = EXCLUDED.university,
+				degree = EXCLUDED.degree,
+				major = EXCLUDED.major,
+				current_academic_year = EXCLUDED.current_academic_year,
+				expected_graduation_year = EXCLUDED.expected_graduation_year,
+				graduation_date = EXCLUDED.graduation_date,
+				linkedin_url = EXCLUDED.linkedin_url,
+				github_url = EXCLUDED.github_url,
+				portfolio_url = EXCLUDED.portfolio_url,
+				summary = EXCLUDED.summary,
+				skills = EXCLUDED.skills,
+				technical_interests = EXCLUDED.technical_interests,
+				default_resume_id = COALESCE(EXCLUDED.default_resume_id, candidate_profiles.default_resume_id),
+				confirmed_at = COALESCE(EXCLUDED.confirmed_at, candidate_profiles.confirmed_at),
+				updated_at = now()
+			RETURNING id, default_resume_id, confirmed_at, created_at, updated_at
+		`,
+			profile.ID, profile.TenantID, profile.UserID, profile.FullName, profile.Email, profile.Phone,
+			profile.Location, profile.University, profile.Degree, profile.Major,
+			profile.CurrentAcademicYear, profile.ExpectedGraduationYear, profile.GraduationDate,
+			profile.LinkedInURL, profile.GitHubURL, profile.PortfolioURL, profile.Summary,
+			profile.Skills, profile.TechnicalInterests, profile.DefaultResumeID, profile.ConfirmedAt,
+		).Scan(&profile.ID, &profile.DefaultResumeID, &profile.ConfirmedAt, &profile.CreatedAt, &profile.UpdatedAt)
+		return mapDBError(err)
+	}
 
 	err := s.db.QueryRow(ctx, `
 		INSERT INTO candidate_profiles (

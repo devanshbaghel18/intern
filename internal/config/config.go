@@ -31,8 +31,14 @@ type Config struct {
 	AuthLoginRatePerMin   int
 	APIRatePerMin         int
 
-	ResumeStorageDir   string
-	MaxResumeSizeBytes int64
+	ResumeStorageDir      string
+	MaxResumeSizeBytes    int64
+	ObjectStorageProvider string
+	S3Endpoint            string
+	S3Bucket              string
+	S3AccessKey           string
+	S3SecretKey           string
+	S3UseSSL              bool
 
 	LLMProvider   string
 	LLMAPIKey     string
@@ -66,6 +72,10 @@ func (c Config) LogValue() slog.Value {
 		slog.Bool("auth_cookie_secure", c.AuthCookieSecure),
 		slog.String("resume_storage_dir", c.ResumeStorageDir),
 		slog.Int64("max_resume_size_bytes", c.MaxResumeSizeBytes),
+		slog.String("object_storage_provider", c.ObjectStorageProvider),
+		slog.String("s3_endpoint", c.S3Endpoint),
+		slog.String("s3_bucket", c.S3Bucket),
+		slog.String("s3_secret_key", redactBool(c.S3SecretKey != "")),
 		slog.String("llm_provider", c.LLMProvider),
 		slog.String("llm_model", c.LLMModel),
 		slog.String("llm_api_key", redactBool(c.LLMAPIKey != "")),
@@ -194,6 +204,10 @@ func LoadFromLookup(lookup func(string) (string, bool)) (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	s3UseSSL, err := getBool("S3_USE_SSL", false)
+	if err != nil {
+		return Config{}, err
+	}
 
 	rawOrigins := getStr("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
 	var origins []string
@@ -221,6 +235,12 @@ func LoadFromLookup(lookup func(string) (string, bool)) (Config, error) {
 		APIRatePerMin:          apiRate,
 		ResumeStorageDir:       getStr("RESUME_STORAGE_DIR", "./data/resumes"),
 		MaxResumeSizeBytes:     maxResumeBytes,
+		ObjectStorageProvider:  strings.ToLower(getStr("OBJECT_STORAGE_PROVIDER", "local")),
+		S3Endpoint:             strings.TrimRight(getStr("S3_ENDPOINT", ""), "/"),
+		S3Bucket:               getStr("S3_BUCKET", "internpilot-resumes"),
+		S3AccessKey:            getStr("S3_ACCESS_KEY", ""),
+		S3SecretKey:            getStr("S3_SECRET_KEY", ""),
+		S3UseSSL:               s3UseSSL,
 		LLMProvider:            strings.ToLower(getStr("LLM_PROVIDER", "mock")),
 		LLMAPIKey:              getStr("LLM_API_KEY", ""),
 		LLMModel:               getStr("LLM_MODEL", "gpt-4o-mini"),

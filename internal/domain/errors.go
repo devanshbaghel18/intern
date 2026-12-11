@@ -12,4 +12,5 @@ var (
 	ErrRateLimited            = errors.New("rate limited")
 	ErrPolicyBlocked          = errors.New("blocked by authorization policy")
 	ErrExternalSource         = errors.New("external source error")
+	ErrInternal               = errors.New("internal error")
 )

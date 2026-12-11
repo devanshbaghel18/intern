@@ -62,6 +62,8 @@ func newMockFullStore(candID uuid.UUID) *mockFullStore {
 func (m *mockFullStore) WithTx(_ context.Context, fn func(domain.Store) error) error { return fn(m) }
 func (m *mockFullStore) Ping(context.Context) error                                  { return nil }
 func (m *mockFullStore) Auth() domain.AuthStore                                      { return nil }
+func (m *mockFullStore) Tenants() domain.TenantStore                                 { return nil }
+func (m *mockFullStore) Onboarding() domain.OnboardingStore                          { return nil }
 func (m *mockFullStore) Candidates() domain.CandidateStore                           { return m }
 func (m *mockFullStore) Resumes() domain.ResumeStore                                 { return m }
 func (m *mockFullStore) Companies() domain.CompanyStore                              { return nil }
@@ -268,6 +270,9 @@ func (e *mockEnqueuer) EnqueueBrowserExecution(_ context.Context, taskID, _ uuid
 	return nil
 }
 func (e *mockEnqueuer) EnqueueApplicationVerify(context.Context, uuid.UUID, uuid.UUID) error {
+	return nil
+}
+func (e *mockEnqueuer) EnqueueResumeExtract(context.Context, uuid.UUID, uuid.UUID, uuid.UUID) error {
 	return nil
 }
 

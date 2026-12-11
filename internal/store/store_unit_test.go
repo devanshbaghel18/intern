@@ -318,10 +318,11 @@ func TestRepositoriesScanningWithStubDB(t *testing.T) {
 	taskID := uuid.New()
 
 	t.Run("AuthStore", func(t *testing.T) {
+		tenantID := uuid.New()
 		s := &PGStore{db: &stubDBTX{
 			rows: []stubRow{
-				{values: []any{userID, "u@example.com", "hash", "owner", now, now}},
-				{values: []any{uuid.New(), userID, "tokhash", now.Add(time.Hour), (*time.Time)(nil), "ua", "127.0.0.1", now}},
+				{values: []any{userID, "u@example.com", (*string)(nil), "hash", "owner", (*time.Time)(nil), (*time.Time)(nil), now, now}},
+				{values: []any{uuid.New(), userID, &tenantID, "tokhash", now.Add(time.Hour), (*time.Time)(nil), "ua", "127.0.0.1", now}},
 			},
 		}}
 		u, err := s.Auth().GetUserByEmail(ctx, "u@example.com")
@@ -329,7 +330,7 @@ func TestRepositoriesScanningWithStubDB(t *testing.T) {
 			t.Fatalf("GetUserByEmail: u=%+v err=%v", u, err)
 		}
 		sess, err := s.Auth().GetSessionByTokenHash(ctx, "tokhash")
-		if err != nil || sess.UserAgent != "ua" || sess.IPAddress != "127.0.0.1" {
+		if err != nil || sess.UserAgent != "ua" || sess.IPAddress != "127.0.0.1" || sess.TenantID != tenantID {
 			t.Fatalf("GetSessionByTokenHash: sess=%+v err=%v", sess, err)
 		}
 	})

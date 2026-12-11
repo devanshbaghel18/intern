@@ -8,6 +8,7 @@ import (
 
 	"github.com/devansh/internpilot/internal/application"
 	"github.com/devansh/internpilot/internal/domain"
+	"github.com/devansh/internpilot/internal/preparation/resume"
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 )
@@ -45,6 +46,8 @@ type WorkerDeps struct {
 	Assessment      AssessmentRunner
 	Preparation     PreparationRunner
 	Notifier        NotificationSender
+	ObjectStorage   domain.ObjectStorage
+	LLMClient       domain.LLMClient
 }
 
 // NewWorkerMux registers all InternPilot Asynq handlers.
@@ -58,7 +61,33 @@ func NewWorkerMux(deps WorkerDeps) *asynq.ServeMux {
 	mux.HandleFunc(TypeApplicationBrowserExec, handleBrowserExec(deps))
 	mux.HandleFunc(TypeApplicationVerify, handleApplicationVerify(deps))
 	mux.HandleFunc(TypeNotificationSend, handleNotificationSend(deps))
+	mux.HandleFunc(TypeResumeExtract, handleResumeExtract(deps))
 	return mux
+}
+
+func handleResumeExtract(deps WorkerDeps) asynq.HandlerFunc {
+	return func(ctx context.Context, t *asynq.Task) error {
+		var p ResumeExtractPayload
+		if err := json.Unmarshal(t.Payload(), &p); err != nil {
+			return fmt.Errorf("%w: %v", asynq.SkipRetry, err)
+		}
+		tenantID, err := uuid.Parse(p.TenantID)
+		if err != nil {
+			return fmt.Errorf("%w: invalid tenant_id", asynq.SkipRetry)
+		}
+		candID, err := uuid.Parse(p.CandidateID)
+		if err != nil {
+			return fmt.Errorf("%w: invalid candidate_id", asynq.SkipRetry)
+		}
+		docID, err := uuid.Parse(p.ResumeDocumentID)
+		if err != nil {
+			return fmt.Errorf("%w: invalid resume_document_id", asynq.SkipRetry)
+		}
+		if deps.Store == nil || deps.ObjectStorage == nil {
+			return nil
+		}
+		return resume.ExtractAndPersistOnboarding(ctx, deps.Store, deps.ObjectStorage, deps.LLMClient, tenantID, candID, docID)
+	}
 }
 
 func handleScanAll(deps WorkerDeps) asynq.HandlerFunc {

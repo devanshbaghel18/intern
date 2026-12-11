@@ -76,6 +76,8 @@ type mockTaskStore struct {
 func (m *mockTaskStore) WithTx(_ context.Context, fn func(domain.Store) error) error { return fn(m) }
 func (m *mockTaskStore) Ping(context.Context) error                                  { return nil }
 func (m *mockTaskStore) Auth() domain.AuthStore                                      { return nil }
+func (m *mockTaskStore) Tenants() domain.TenantStore                                 { return nil }
+func (m *mockTaskStore) Onboarding() domain.OnboardingStore                          { return nil }
 func (m *mockTaskStore) Candidates() domain.CandidateStore                           { return nil }
 func (m *mockTaskStore) Resumes() domain.ResumeStore                                 { return nil }
 func (m *mockTaskStore) Companies() domain.CompanyStore                              { return nil }

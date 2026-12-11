@@ -265,3 +265,43 @@ const (
 	BrowserTaskExpired           BrowserTaskStatus = "EXPIRED"
 	BrowserTaskCancelled         BrowserTaskStatus = "CANCELLED"
 )
+
+// ParsingStatus tracks asynchronous resume document parsing & extraction.
+type ParsingStatus string
+
+const (
+	ParsingPending    ParsingStatus = "PENDING"
+	ParsingProcessing ParsingStatus = "PROCESSING"
+	ParsingExtracted  ParsingStatus = "EXTRACTED"
+	ParsingFailed     ParsingStatus = "FAILED"
+)
+
+// ExtractionStatus tracks user confirmation of AI-extracted resume data.
+type ExtractionStatus string
+
+const (
+	ExtractionPendingConfirmation ExtractionStatus = "PENDING_CONFIRMATION"
+	ExtractionConfirmed           ExtractionStatus = "CONFIRMED"
+	ExtractionSuperseded          ExtractionStatus = "SUPERSEDED"
+)
+
+// SkillEvidenceType classifies how a skill claim is supported.
+type SkillEvidenceType string
+
+const (
+	EvidenceExplicitMention        SkillEvidenceType = "EXPLICIT_MENTION"
+	EvidenceProjectExperience      SkillEvidenceType = "PROJECT_EXPERIENCE"
+	EvidenceProfessionalEmployment SkillEvidenceType = "PROFESSIONAL_EMPLOYMENT"
+	EvidenceCoursework             SkillEvidenceType = "COURSEWORK"
+	EvidenceLearning               SkillEvidenceType = "LEARNING"
+	EvidenceInferredLimited        SkillEvidenceType = "INFERRED_LIMITED"
+)
+
+// SkillVerificationStatus gates AI-extracted items before application use.
+type SkillVerificationStatus string
+
+const (
+	VerificationPendingConfirmation SkillVerificationStatus = "PENDING_CONFIRMATION"
+	VerificationConfirmed           SkillVerificationStatus = "CONFIRMED"
+	VerificationRejected            SkillVerificationStatus = "REJECTED"
+)

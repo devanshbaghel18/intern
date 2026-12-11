@@ -117,4 +117,16 @@ func (e *AsynqEnqueuer) EnqueueNotification(ctx context.Context, applicationID u
 	return err
 }
 
+func (e *AsynqEnqueuer) EnqueueResumeExtract(ctx context.Context, tenantID, candidateID, resumeDocumentID uuid.UUID) error {
+	task, opts, err := NewResumeExtractTask(tenantID, candidateID, resumeDocumentID)
+	if err != nil {
+		return err
+	}
+	_, err = e.client.EnqueueContext(ctx, task, opts...)
+	if err != nil {
+		return fmt.Errorf("enqueue resume extract: %w", err)
+	}
+	return nil
+}
+
 var _ domain.TaskEnqueuer = (*AsynqEnqueuer)(nil)

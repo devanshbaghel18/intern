@@ -410,6 +410,8 @@ type fakeEvalStore struct {
 func (f *fakeEvalStore) WithTx(_ context.Context, fn func(domain.Store) error) error { return fn(f) }
 func (f *fakeEvalStore) Ping(context.Context) error                                  { return nil }
 func (f *fakeEvalStore) Auth() domain.AuthStore                                      { return nil }
+func (f *fakeEvalStore) Tenants() domain.TenantStore                                 { return nil }
+func (f *fakeEvalStore) Onboarding() domain.OnboardingStore                          { return nil }
 func (f *fakeEvalStore) Candidates() domain.CandidateStore                           { return f }
 func (f *fakeEvalStore) Resumes() domain.ResumeStore                                 { return nil }
 func (f *fakeEvalStore) Companies() domain.CompanyStore                              { return f }
