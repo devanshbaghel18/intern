@@ -97,3 +97,11 @@ Hard eligibility failure (`eligibility_outcome == FAIL`) MUST keep `priority == 
 - `CandidateSkill`: `id`, `tenant_id`, `candidate_id`, `skill_name`, `category`, `evidence`, `source_section`, `evidence_type`, `proficiency`, `confidence` (0..1), `verification_status`, `resume_document_id`
 - `CandidateProject`, `CandidateEducation`, `CandidateExperience`: tenant-scoped structured records with `verification_status` (`PENDING_CONFIRMATION` | `CONFIRMED` | `REJECTED`) and `resume_document_id`.
 - `ObjectStorage` interface: `PutObject`, `GetObject`, `DeleteObject`, `SignedURL` (short-lived, private).
+
+---
+
+## 4. Personalized Discovery & Matching Models (Milestone 2)
+- `JobAttributeExtraction`: `required_skills`, `preferred_skills`, `responsibilities`, `mandatory_qualifications`, `academic_year_restrictions`, `graduation_year_restrictions`, `degree_requirements`, `work_experience`, `stipend`, `currency`, `payment_period`, `work_mode`, `location_restrictions`, `application_deadline`, `description_hash`.
+- `UserJobInteraction`: `id`, `tenant_id`, `user_id`, `job_id`, `is_saved`, `is_dismissed`, `dismiss_reason`, `first_seen_at`, `saved_at`, `dismissed_at`.
+- `JobAssessment` (Milestone 2 extensions): `tenant_id`, `candidate_profile_version`, `preferences_version`, `job_version`, `is_stale`, `partially_matched_skills`, `explanation`.
+- `ProfileCompleteness`: `resume_confirmed`, `education_confirmed`, `skills_confirmed`, `graduation_year_confirmed`, `preferences_configured`, `work_modes_configured`, `locations_configured`, `stipend_configured`, `score_percent`.

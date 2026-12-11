@@ -15,10 +15,12 @@
 - AI resume extraction engine (`resume_extractions`, `candidate_skills`, `candidate_projects`, `candidate_education`, `candidate_experience`) with `PENDING_CONFIRMATION` gating.
 - Frontend onboarding flow: Landing -> Register -> Upload Resume -> Extraction Status -> Profile Confirmation -> Preference Setup.
 
-## Milestone 2 — Personalized Discovery
-- Global shared `companies`, `job_sources`, `jobs` evaluated independently per tenant/user (`job_assessments`).
-- Reassessment triggers when a user confirms/updates their profile or preferences.
-- Personalized dashboard and opportunity explorer.
+## Milestone 2 — Personalized Discovery (Current Priority)
+- Global shared `companies`, `job_sources`, `jobs` with `description_hash`-keyed reusable job attribute extraction (`000003_personalized_discovery`).
+- Tenant-scoped `job_assessments` with `profile_version` / `preferences_version` / `job_version` staleness tracking and `user_job_interactions` (save, dismiss, seen).
+- Normalized skill matching (aliases + evidence weighting), stipend normalization, 10-filter personalized eligibility, and 30+25+20+15+10 explainable scoring.
+- Bounded batch reassessment fan-out via Asynq (`assessment:job`, `assessment:tenant_reassess`) on job discovery, profile confirmation, and preference updates.
+- Personalized opportunity dashboard, explorer, job detail match analysis, profile completeness, and user interactions (`web/`).
 
 ## Milestone 3 — Application Intelligence
 - Per-user resume version selection, answer bank, cover letter generation, and review queue.

@@ -97,3 +97,16 @@ InternPilot uses a **modular monolith** in Go plus a **separately executable bro
 7. **Tracking (`httpapi` + `store`)**:
    - Every transition writes an immutable `application_events` row and `audit_logs` entry.
    - User tracks interviews, offers, and rejections in the dashboard.
+
+## 5. Multi-User Personalized Discovery Principles (Milestone 2)
+
+1. **Companies are global**: `companies` and `job_sources` are shared across all tenants.
+2. **Published jobs are global**: `jobs` stores one canonical posting per `dedupe_key` with cached global attribute extraction keyed by `description_hash`.
+3. **Discovery is shared**: Periodic ATS scans run once globally rather than per user.
+4. **Candidate profiles are tenant-specific**: `candidate_profiles`, `candidate_skills`, `candidate_projects`, `candidate_education`, `candidate_experience` belong strictly to one `tenant_id`.
+5. **Preferences are tenant-specific**: Minimum stipend, locations, work modes, graduation years, and role preferences are per-tenant.
+6. **Assessments are tenant-specific**: `job_assessments` evaluates a global `job_id` independently per `(tenant_id, candidate_id)` with input-version tracking.
+7. **Saved & dismissed jobs are tenant-specific**: `user_job_interactions` stores per-tenant save/dismiss/seen state.
+8. **Applications are tenant-specific**: `applications`, `application_answers`, and `browser_tasks` are isolated per `tenant_id`.
+9. **Independent eligibility per user**: The same job can be `PASS` for User A and `FAIL` or `NEEDS_REVIEW` for User B.
+10. **Strict cross-tenant isolation**: No user can access another user's assessment, saved jobs, or application data.

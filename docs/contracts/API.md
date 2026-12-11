@@ -107,3 +107,20 @@
   - `GET /api/v1/profile/extracted` -> returns latest `resume_extraction` + pending `candidate_skills`, `candidate_projects`, `candidate_education`, `candidate_experience` (`verification_status == PENDING_CONFIRMATION`).
   - `POST /api/v1/profile/confirm` -> confirms/edits/rejects extracted skills, projects, education, experience, and marks profile confirmed.
   - `GET /api/v1/profile/skills` / `POST /api/v1/profile/skills` / `PUT /api/v1/profile/skills/{id}` / `DELETE /api/v1/profile/skills/{id}` -> manage structured `CandidateSkill` records with evidence & proficiency.
+
+---
+
+## 10. Personalized Opportunities, Interactions & Profile Completeness (Milestone 2)
+- All endpoints below derive `(user_id, tenant_id)` strictly from the authenticated server-side session; client-supplied `tenant_id` is ignored/rejected.
+- **Personalized Opportunities Feed**:
+  - `GET /api/v1/opportunities` — tenant-scoped paginated feed joining global `jobs` with the tenant's `job_assessments` and `user_job_interactions`.
+    Filters: `role`, `location`, `work_mode`, `min_stipend`, `company_id`, `min_score`, `max_score`, `eligibility` (`PASS|FAIL|UNKNOWN|NEEDS_REVIEW`), `saved` (`true|false`), `include_dismissed` (`false` default), `publication_status` (`active` default), `posted_after`, `q`, `sort` (`match_score|posting_date|stipend|deadline`), `order` (`asc|desc`), `limit`, `offset`.
+  - `GET /api/v1/opportunities/stats` — tenant-scoped counts: `total_matching`, `high_priority`, `worth_considering`, `saved_count`, `recently_discovered_24h`, `newly_matching`, `rejected_count`, `needs_review_count`, `pending_assessment_count`.
+  - `GET /api/v1/opportunities/{jobID}` — global job details + tenant-specific `JobAssessment` (overall score, breakdown, matched/partial/missing skills, relevant projects, compatibility checks, explanation) + interaction state (`is_saved`, `is_dismissed`, `seen`).
+  - `GET /api/v1/opportunities/{jobID}/assessment` — tenant-specific `JobAssessment`.
+  - `POST /api/v1/opportunities/{jobID}/reassess` — enqueues idempotent tenant-scoped reassessment (`assessment:job`).
+  - `POST /api/v1/opportunities/{jobID}/save` — marks job saved for the authenticated tenant (`200 OK`).
+  - `DELETE /api/v1/opportunities/{jobID}/save` — unsaves job for the authenticated tenant (`200 OK`).
+  - `POST /api/v1/opportunities/{jobID}/dismiss` -> `{"reason"?: string}` — marks job dismissed/not interested for the authenticated tenant (`200 OK`).
+- **Profile Matches & Completeness**:
+  - `GET /api/v1/profile/matches` — top personalized matches + profile completeness checklist (`resume_confirmed`, `education_confirmed`, `skills_confirmed`, `graduation_year_confirmed`, `preferences_configured`, `work_modes_configured`, `locations_configured`, `stipend_configured`, `score_percent`).

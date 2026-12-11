@@ -302,3 +302,29 @@ Append-only timeline:
   `candidate_profiles`, `preferences`, `candidate_facts`, `resume_versions`, `job_assessments`, `applications`, `application_answers`, `application_events`, `browser_tasks`, `submission_authorizations`, `audit_logs`.
 - Global shared tables remain without `tenant_id`: `companies`, `job_sources`, `jobs`.
 - Enable PostgreSQL Row-Level Security (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`) on tenant-owned tables using `current_setting('app.current_tenant_id', true)::uuid`, while also enforcing `WHERE tenant_id = $1` in every repository method.
+
+---
+
+## 4. Personalized Discovery & Matching Extension (`000003_personalized_discovery`)
+
+### 4.1 Global Job Attribute Extraction Cache
+- **`jobs` additions**: `description_hash TEXT`, `job_version INT NOT NULL DEFAULT 1`, `extracted_attributes JSONB NOT NULL DEFAULT '{}'::jsonb`, `attributes_extracted_at TIMESTAMPTZ`.
+- LLM/rule-based attribute extraction (required skills, preferred skills, responsibilities, degree/graduation/academic-year restrictions, stipend/currency/period, work mode, location, deadline) is cached against `(id, description_hash)` globally so unchanged descriptions never re-trigger LLM extraction.
+
+### 4.2 Tenant-Scoped `job_assessments` Enhancements
+- Reuse the existing `job_assessments` table (already carrying `tenant_id` + RLS from `000002_multi_tenant_saas`) rather than creating a duplicate assessment table.
+- **`job_assessments` additions**:
+  - `candidate_profile_version INT NOT NULL DEFAULT 1`
+  - `preferences_version INT NOT NULL DEFAULT 1`
+  - `job_version INT NOT NULL DEFAULT 1`
+  - `is_stale BOOLEAN NOT NULL DEFAULT false`
+  - `partially_matched_skills TEXT[] NOT NULL DEFAULT '{}'`
+  - `explanation TEXT`
+- **Indexes**:
+  - `CREATE UNIQUE INDEX IF NOT EXISTS idx_job_assessments_tenant_job_current ON job_assessments (tenant_id, job_id) WHERE is_current = true;`
+  - `CREATE INDEX IF NOT EXISTS idx_job_assessments_tenant_score ON job_assessments (tenant_id, is_current, eligibility_outcome, match_score DESC);`
+- **Input Versioning**: `candidate_profiles.profile_version` and `preferences.preferences_version` increment on confirmed profile/preference edits; older assessments cannot overwrite newer versions.
+
+### 4.3 Tenant-Scoped Job Interactions (`user_job_interactions`)
+- **`user_job_interactions`**: `id UUID PK`, `tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE`, `user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE`, `job_id UUID NOT NULL REFERENCES jobs(id) ON DELETE CASCADE`, `is_saved BOOLEAN NOT NULL DEFAULT false`, `is_dismissed BOOLEAN NOT NULL DEFAULT false`, `dismiss_reason TEXT`, `first_seen_at TIMESTAMPTZ NOT NULL DEFAULT now()`, `saved_at TIMESTAMPTZ`, `dismissed_at TIMESTAMPTZ`, `created_at TIMESTAMPTZ NOT NULL DEFAULT now()`, `updated_at TIMESTAMPTZ NOT NULL DEFAULT now()`, `UNIQUE(tenant_id, job_id)`.
+- Protected by PostgreSQL RLS on `tenant_id` and `WHERE tenant_id = $1` in all queries.

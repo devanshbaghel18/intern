@@ -644,6 +644,96 @@ paths:
       responses:
         "200":
           description: Deleted candidate skill
+  /api/v1/opportunities:
+    get:
+      summary: Tenant-scoped personalized internship feed
+      parameters:
+        - { in: query, name: role, schema: { type: string } }
+        - { in: query, name: location, schema: { type: string } }
+        - { in: query, name: work_mode, schema: { type: string } }
+        - { in: query, name: min_stipend, schema: { type: integer } }
+        - { in: query, name: company_id, schema: { type: string, format: uuid } }
+        - { in: query, name: min_score, schema: { type: integer } }
+        - { in: query, name: max_score, schema: { type: integer } }
+        - { in: query, name: eligibility, schema: { type: string } }
+        - { in: query, name: saved, schema: { type: boolean } }
+        - { in: query, name: include_dismissed, schema: { type: boolean, default: false } }
+        - { in: query, name: publication_status, schema: { type: string } }
+        - { in: query, name: posted_after, schema: { type: string, format: date-time } }
+        - { in: query, name: q, schema: { type: string } }
+        - { in: query, name: sort, schema: { type: string, enum: [match_score, posting_date, stipend, deadline] } }
+        - { in: query, name: order, schema: { type: string, enum: [asc, desc] } }
+        - { in: query, name: limit, schema: { type: integer, default: 20 } }
+        - { in: query, name: offset, schema: { type: integer, default: 0 } }
+      responses:
+        "200":
+          description: Paginated personalized opportunities
+  /api/v1/opportunities/stats:
+    get:
+      summary: Tenant-scoped opportunity summary statistics
+      responses:
+        "200":
+          description: Personalized opportunity stats
+  /api/v1/opportunities/{jobID}:
+    get:
+      summary: Global job details plus tenant-specific assessment and interactions
+      parameters:
+        - { in: path, name: jobID, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Personalized opportunity detail
+  /api/v1/opportunities/{jobID}/assessment:
+    get:
+      summary: Tenant-specific job assessment
+      parameters:
+        - { in: path, name: jobID, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Job assessment
+  /api/v1/opportunities/{jobID}/reassess:
+    post:
+      summary: Enqueue idempotent tenant-scoped reassessment for job
+      parameters:
+        - { in: path, name: jobID, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "202":
+          description: Reassessment queued
+  /api/v1/opportunities/{jobID}/save:
+    post:
+      summary: Save job for the authenticated tenant
+      parameters:
+        - { in: path, name: jobID, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Job saved
+    delete:
+      summary: Unsave job for the authenticated tenant
+      parameters:
+        - { in: path, name: jobID, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Job unsaved
+  /api/v1/opportunities/{jobID}/dismiss:
+    post:
+      summary: Dismiss / hide job for the authenticated tenant
+      parameters:
+        - { in: path, name: jobID, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: Job dismissed
+  /api/v1/profile/matches:
+    get:
+      summary: Top personalized matches and profile completeness checklist
+      responses:
+        "200":
+          description: Profile matches and completeness
 components:
   securitySchemes:
     bearerAuth:
