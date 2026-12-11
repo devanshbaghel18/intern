@@ -1,10 +1,11 @@
 import { createContext, useContext } from 'react';
-import type { LoginRequest, User } from '../types/api';
+import type { LoginRequest, RegisterRequest, User } from '../types/api';
 
 export interface AuthContextValue {
   user: User | null;
   loading: boolean;
   login: (payload: LoginRequest) => Promise<void>;
+  register: (payload: RegisterRequest) => Promise<void>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
 }

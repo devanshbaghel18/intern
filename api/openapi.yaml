@@ -453,6 +453,197 @@ paths:
       responses:
         "200":
           description: Activity items
+  /api/v1/auth/register:
+    post:
+      summary: Register a new user and personal tenant
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, full_name]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                full_name: { type: string }
+      responses:
+        "201":
+          description: Registered user, tenant, and session token
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
+  /api/v1/auth/verify-email:
+    post:
+      summary: Verify user email address with verification token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        "200":
+          description: Email verified
+  /api/v1/auth/forgot-password:
+    post:
+      summary: Request password reset token (no email enumeration)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        "200":
+          description: Reset request accepted
+  /api/v1/auth/reset-password:
+    post:
+      summary: Reset password using reset token and revoke existing sessions
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, new_password]
+              properties:
+                token: { type: string }
+                new_password: { type: string, minLength: 8 }
+      responses:
+        "200":
+          description: Password reset
+  /api/v1/account:
+    get:
+      summary: Get current user account, tenant info, and onboarding status
+      responses:
+        "200":
+          description: Account & onboarding status
+    put:
+      summary: Update account full name or password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                full_name: { type: string }
+                current_password: { type: string }
+                new_password: { type: string, minLength: 8 }
+      responses:
+        "200":
+          description: Updated account
+    delete:
+      summary: Delete user account, personal tenant, and all tenant-owned data
+      responses:
+        "200":
+          description: Account deleted
+  /api/v1/account/export:
+    get:
+      summary: Export all tenant-owned user data as JSON
+      responses:
+        "200":
+          description: Full tenant data export
+  /api/v1/resumes/upload:
+    post:
+      summary: Upload a private PDF or DOCX resume and enqueue AI extraction
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                name: { type: string }
+                specialization: { type: string }
+                is_default: { type: boolean }
+      responses:
+        "202":
+          description: Resume uploaded and extraction queued
+  /api/v1/resumes/{id}/status:
+    get:
+      summary: Get resume parsing status and latest extraction summary
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Resume parsing status
+  /api/v1/profile/extracted:
+    get:
+      summary: Get latest AI-extracted profile items pending confirmation
+      responses:
+        "200":
+          description: Extracted profile, skills, projects, education, and experience
+  /api/v1/profile/confirm:
+    post:
+      summary: Confirm, edit, or reject AI-extracted profile items
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                profile: { type: object }
+                skills: { type: array, items: { type: object } }
+                projects: { type: array, items: { type: object } }
+                education: { type: array, items: { type: object } }
+                experience: { type: array, items: { type: object } }
+      responses:
+        "200":
+          description: Profile confirmed
+  /api/v1/profile/skills:
+    get:
+      summary: List candidate structured skills
+      responses:
+        "200":
+          description: List of candidate skills
+    post:
+      summary: Add a candidate skill
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [skill_name, category]
+              properties:
+                skill_name: { type: string }
+                category: { type: string }
+                proficiency: { type: string }
+                evidence: { type: string }
+                source_section: { type: string }
+                evidence_type: { type: string }
+      responses:
+        "201":
+          description: Created candidate skill
+  /api/v1/profile/skills/{id}:
+    put:
+      summary: Update a candidate skill
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Updated candidate skill
+    delete:
+      summary: Delete a candidate skill
+      parameters:
+        - $ref: "#/components/parameters/UUIDPathID"
+      responses:
+        "200":
+          description: Deleted candidate skill
 components:
   securitySchemes:
     bearerAuth:

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/useAuth';
@@ -100,6 +101,20 @@ export function LoginPage() {
             {submitting ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-xs text-slate-600">
+          <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-700">
+            Create an account
+          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/forgot-password" className="hover:text-slate-900">
+              Forgot password?
+            </Link>
+            <Link to="/verify-email" className="hover:text-slate-900">
+              Verify email
+            </Link>
+          </div>
+        </div>
       </div>
     </main>
   );

@@ -1,4 +1,6 @@
 import type {
+  AccountResponse,
+  AccountUpdateInput,
   ActivityItem,
   ApiErrorBody,
   ApiErrorEnvelope,
@@ -13,9 +15,12 @@ import type {
   CandidateFactInput,
   CandidateProfile,
   CandidateProfileUpdateInput,
+  CandidateSkill,
+  CandidateSkillInput,
   Company,
   CompanyInput,
   ControlStatus,
+  ExtractedProfileResponse,
   FactCategory,
   FactVerificationStatus,
   JobAssessment,
@@ -28,7 +33,12 @@ import type {
   Preferences,
   PreferencesUpdateInput,
   PrepareApplicationResponse,
+  ProfileConfirmRequest,
+  RegisterRequest,
+  RegisterResponse,
+  ResumeDocument,
   ResumeSpecialization,
+  ResumeStatusResponse,
   ResumeUpdateInput,
   ResumeVersion,
   User,
@@ -471,4 +481,89 @@ export const api = {
     );
     return unwrapItems(res);
   },
+
+  // Multi-Tenant Auth, Onboarding & Account (Milestone 1+)
+  register: async (payload: RegisterRequest): Promise<RegisterResponse> => {
+    const res = await request<RegisterResponse>('/api/v1/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      skipAuthRedirect: true,
+    });
+    if (res.token) {
+      setStoredToken(res.token);
+    }
+    return res;
+  },
+  verifyEmail: (token: string) =>
+    request<{ status?: string; message?: string }>('/api/v1/auth/verify-email', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+      skipAuthRedirect: true,
+    }),
+  forgotPassword: (email: string) =>
+    request<{ status?: string; message?: string }>('/api/v1/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+      skipAuthRedirect: true,
+    }),
+  resetPassword: (token: string, newPassword: string) =>
+    request<{ status?: string; message?: string }>('/api/v1/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, new_password: newPassword }),
+      skipAuthRedirect: true,
+    }),
+  getAccount: () => request<AccountResponse>('/api/v1/account'),
+  updateAccount: (payload: AccountUpdateInput) =>
+    request<AccountResponse>('/api/v1/account', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  exportAccountData: () => request<Record<string, unknown>>('/api/v1/account/export'),
+  deleteAccount: async (): Promise<void> => {
+    await request<void>('/api/v1/account', { method: 'DELETE' });
+    setStoredToken(null);
+  },
+
+  uploadOnboardingResume: (formData: FormData) =>
+    request<{ resume_document: ResumeDocument; resume_version?: ResumeVersion }>(
+      '/api/v1/resumes/upload',
+      {
+        method: 'POST',
+        body: formData,
+      },
+    ),
+  getResumeStatus: (id: string) =>
+    request<ResumeStatusResponse>(
+      `/api/v1/resumes/${encodeURIComponent(id)}/status`,
+    ),
+  getExtractedProfile: () =>
+    request<ExtractedProfileResponse>('/api/v1/profile/extracted'),
+  confirmExtractedProfile: (payload: ProfileConfirmRequest) =>
+    request<{ status?: string; profile?: CandidateProfile }>(
+      '/api/v1/profile/confirm',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
+  listSkills: async (): Promise<CandidateSkill[]> => {
+    const res = await request<CandidateSkill[] | { items: CandidateSkill[] }>(
+      '/api/v1/profile/skills',
+    );
+    return unwrapItems(res);
+  },
+  createSkill: (payload: CandidateSkillInput) =>
+    request<CandidateSkill>('/api/v1/profile/skills', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateSkill: (id: string, payload: Partial<CandidateSkillInput>) =>
+    request<CandidateSkill>(`/api/v1/profile/skills/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  deleteSkill: (id: string) =>
+    request<void>(`/api/v1/profile/skills/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
 };

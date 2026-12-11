@@ -633,3 +633,167 @@ export interface ActivityItem {
   metadata?: unknown;
   created_at: string;
 }
+
+// Multi-Tenant Auth, Onboarding & Account Contracts (Milestone 1+)
+
+export interface Tenant {
+  id: string;
+  name: string;
+  slug: string;
+  plan: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  full_name: string;
+}
+
+export interface RegisterResponse {
+  token: string;
+  expires_at: string;
+  user: User & { full_name?: string; email_verified_at?: string | null };
+  tenant: Tenant;
+  verification_token?: string;
+}
+
+export interface OnboardingStatus {
+  has_resume: boolean;
+  profile_confirmed: boolean;
+  preferences_configured: boolean;
+}
+
+export interface AccountResponse {
+  user: User & { full_name?: string; email_verified_at?: string | null };
+  tenant: Tenant;
+  onboarding: OnboardingStatus;
+}
+
+export interface AccountUpdateInput {
+  full_name?: string;
+  current_password?: string;
+  new_password?: string;
+}
+
+export type ResumeParsingStatus =
+  | 'PENDING'
+  | 'PROCESSING'
+  | 'EXTRACTED'
+  | 'FAILED';
+
+export interface ResumeDocument {
+  id: string;
+  tenant_id: string;
+  candidate_id: string;
+  object_key: string;
+  original_filename: string;
+  mime_type: string;
+  file_size_bytes: number;
+  sha256_hash: string;
+  parsing_status: ResumeParsingStatus;
+  parsing_error?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ResumeStatusResponse {
+  resume_document: ResumeDocument;
+  extraction?: {
+    id: string;
+    status: string;
+    model_version?: string;
+    prompt_version?: string;
+    uncertainties?: string[];
+    created_at: string;
+  } | null;
+}
+
+export type SkillEvidenceType =
+  | 'EXPLICIT_MENTION'
+  | 'PROJECT_EXPERIENCE'
+  | 'PROFESSIONAL_EMPLOYMENT'
+  | 'COURSEWORK'
+  | 'LEARNING'
+  | 'INFERRED_LIMITED';
+
+export type SkillVerificationStatus =
+  | 'PENDING_CONFIRMATION'
+  | 'CONFIRMED'
+  | 'REJECTED';
+
+export interface CandidateSkill {
+  id: string;
+  tenant_id: string;
+  candidate_id: string;
+  skill_name: string;
+  category: string;
+  evidence?: string | null;
+  source_section?: string | null;
+  evidence_type: SkillEvidenceType;
+  proficiency: string;
+  confidence: number;
+  verification_status: SkillVerificationStatus;
+  resume_document_id?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CandidateSkillInput {
+  skill_name: string;
+  category: string;
+  evidence?: string;
+  source_section?: string;
+  evidence_type?: SkillEvidenceType;
+  proficiency?: string;
+  verification_status?: SkillVerificationStatus;
+}
+
+export interface CandidateProject {
+  id: string;
+  name: string;
+  description?: string | null;
+  tech_stack?: string[];
+  achievements?: string[];
+  verification_status: SkillVerificationStatus;
+}
+
+export interface CandidateEducation {
+  id: string;
+  university: string;
+  degree: string;
+  specialization?: string | null;
+  graduation_year?: number | null;
+  dates?: string | null;
+  verification_status: SkillVerificationStatus;
+}
+
+export interface CandidateExperience {
+  id: string;
+  organization: string;
+  role_title: string;
+  responsibilities?: string | null;
+  dates?: string | null;
+  verification_status: SkillVerificationStatus;
+}
+
+export interface ExtractedProfileResponse {
+  extraction_id?: string | null;
+  status: string;
+  profile?: Partial<CandidateProfile> | null;
+  skills: CandidateSkill[];
+  projects: CandidateProject[];
+  education: CandidateEducation[];
+  experience: CandidateExperience[];
+  uncertainties: string[];
+  suggested_role_categories?: string[];
+}
+
+export interface ProfileConfirmRequest {
+  profile?: Partial<CandidateProfile>;
+  skills?: Array<Partial<CandidateSkill> & { id?: string }>;
+  projects?: Array<Partial<CandidateProject> & { id?: string }>;
+  education?: Array<Partial<CandidateEducation> & { id?: string }>;
+  experience?: Array<Partial<CandidateExperience> & { id?: string }>;
+}

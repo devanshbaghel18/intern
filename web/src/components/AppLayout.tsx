@@ -7,8 +7,11 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Settings,
   Shield,
   Sliders,
+  Sparkles,
+  Upload,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -24,12 +27,15 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/onboarding', label: 'Resume Onboarding', icon: Upload },
+  { to: '/profile/review', label: 'Profile Review', icon: Sparkles },
   { to: '/opportunities', label: 'Opportunities', icon: Compass },
   { to: '/review', label: 'Review Queue', icon: CheckSquare },
   { to: '/applications', label: 'Applications', icon: Briefcase },
   { to: '/profile', label: 'Profile & Facts', icon: UserCheck },
   { to: '/resumes', label: 'Resumes', icon: FileText },
   { to: '/preferences', label: 'Preferences', icon: Sliders },
+  { to: '/settings', label: 'Account & Privacy', icon: Settings },
   { to: '/control', label: 'Control & Companies', icon: Shield },
 ];
 
